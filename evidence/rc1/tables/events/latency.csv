@@ -1,0 +1,4 @@
+interval,ticks,count
+accept_to_poll,1,795
+actuation_to_completion,1,30
+poll_to_application,0,795

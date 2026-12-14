@@ -1,0 +1,133 @@
+{
+  "analyses": {
+    "pulse": {
+      "metrics": {
+        "cells": 1000,
+        "checkpoints": 10,
+        "final_updates": 1000,
+        "moved_tau": 988,
+        "moved_threshold": 987
+      },
+      "tables": {
+        "pulse_checkpoints": {
+          "columns": [
+            "updates",
+            "cells",
+            "seed",
+            "germ_sha256",
+            "branch",
+            "pulse_sha256",
+            "pulse_version",
+            "moved_tau",
+            "moved_threshold"
+          ],
+          "path": "tables/pulse/pulse_checkpoints.csv",
+          "rows": 10
+        },
+        "responsivity": {
+          "columns": [
+            "updates",
+            "gap",
+            "cells",
+            "shared_total",
+            "median_abs_pct",
+            "easier",
+            "harder",
+            "order_cells_before",
+            "order_cells_after",
+            "order_gained",
+            "order_lost"
+          ],
+          "path": "tables/pulse/responsivity.csv",
+          "rows": 50
+        }
+      },
+      "warnings": [
+        "Frozen parameters at rest with a seeded birth reference. Checks cover germ, pulse data and binding to the topology descriptor."
+      ]
+    }
+  },
+  "environment": {
+    "numpy": "2.3.5",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "zstandard": "0.25.0"
+  },
+  "inputs": [
+    {
+      "bytes": 499326,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000001.t000000000100.h5",
+      "root": 0,
+      "sha256": "7b2027ab2a8aa15bc500fc8263fe9995f65d7fb680f40cd69d60661d75d3bfc8"
+    },
+    {
+      "bytes": 505574,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000002.t000000000200.h5",
+      "root": 0,
+      "sha256": "9387cd112153bed2068020b4a866466ca8861646fc99d2ce1fcbdacf5bcc8614"
+    },
+    {
+      "bytes": 507366,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000003.t000000000300.h5",
+      "root": 0,
+      "sha256": "accfb3827645f834c0a4589403916dcb18311e8b2fdaa2dd39830f437dcd7f76"
+    },
+    {
+      "bytes": 509814,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000004.t000000000400.h5",
+      "root": 0,
+      "sha256": "c212692cb4e063484da7978a99f90a5d700724fb3eb77ac100079285b1ed4cdd"
+    },
+    {
+      "bytes": 511504,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000005.t000000000500.h5",
+      "root": 0,
+      "sha256": "6f95fc3331930c13543e9571184f933d503b7b857d70b2603433a23e64efde1c"
+    },
+    {
+      "bytes": 509560,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000006.t000000000600.h5",
+      "root": 0,
+      "sha256": "775998851ebb1e08d5ba33557be58fca77d6b46199754cccb7963dd849d8554c"
+    },
+    {
+      "bytes": 514088,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000007.t000000000700.h5",
+      "root": 0,
+      "sha256": "fb647a3330a28495294881356c45fb828f9535cc041631d08862906d096de00c"
+    },
+    {
+      "bytes": 512305,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000008.t000000000800.h5",
+      "root": 0,
+      "sha256": "7a019f7be3747ae629ae0b561268c3eb62dbf5bfabb4bd373ecaeaac66bd95da"
+    },
+    {
+      "bytes": 514213,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000009.t000000000900.h5",
+      "root": 0,
+      "sha256": "d463bdf820bb729060ee92846ac31b9e1a2fbd3e4057b4992387a1e1051e6a30"
+    },
+    {
+      "bytes": 510589,
+      "path": "mirum_native_03229924a2_20261214T004831Z.engram.bmain.s000010.t000000001000.h5",
+      "root": 0,
+      "sha256": "dd7513d37258edb977bf6d3e8f77a8f926d9ca08e81e330ec2da5a9a81140e44"
+    }
+  ],
+  "parameters": {
+    "command": "run",
+    "null_draws": 499,
+    "only": [
+      "pulse"
+    ],
+    "seed": 0,
+    "signals": null,
+    "width": 8
+  },
+  "roots": [
+    "engrams"
+  ],
+  "schema": "mirum.analysis/1",
+  "version": "1.0.0"
+}

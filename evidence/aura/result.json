@@ -1,0 +1,255 @@
+{
+  "analyses": {
+    "events": {
+      "metrics": {
+        "eligible_trigrams": 33985,
+        "first_status_tick": 0,
+        "input_messages": 30028,
+        "input_ticks": 8633,
+        "last_status_tick": 17455,
+        "macro_rows": 12039,
+        "other_rows": 0,
+        "prior_trigram_fraction": 0.9570398705311167,
+        "records": 98080,
+        "say_events": 530,
+        "say_ticks": 530,
+        "say_tokens": 35030,
+        "schema": "vdm_legacy",
+        "segments": 2,
+        "sessions": 1,
+        "status_ticks": 17456,
+        "text_rows": 86041,
+        "unplaced_inputs": 0
+      },
+      "tables": {
+        "say_overlap": {
+          "columns": [
+            "tick",
+            "tokens",
+            "unique_tokens",
+            "inter_say_ticks",
+            "prior_input_lag",
+            "same_tick_jaccard",
+            "prior_tick_jaccard",
+            "prior_vocabulary_fraction",
+            "prior_trigram_fraction"
+          ],
+          "path": "tables/events/say_overlap.csv",
+          "rows": 530
+        },
+        "say_phases": {
+          "columns": [
+            "phase",
+            "count"
+          ],
+          "path": "tables/events/say_phases.csv",
+          "rows": 3
+        }
+      },
+      "warnings": [
+        "Historical VDM only. Text without a timestamp uses the next status tick. Same-tick order is unresolved."
+      ]
+    },
+    "graph": {
+      "metrics": {
+        "drift_pairs": 4,
+        "max_arcs": 105986,
+        "max_nodes": 5000,
+        "min_arcs": 98694,
+        "min_nodes": 5000,
+        "snapshots": 5
+      },
+      "tables": {
+        "drift": {
+          "columns": [
+            "file_from",
+            "file_to",
+            "tick_from",
+            "tick_to",
+            "retained_arcs",
+            "added_arcs",
+            "lost_arcs",
+            "edge_jaccard",
+            "mean_abs_w_delta",
+            "territory_distribution_stability",
+            "territory_hellinger",
+            "hub_count",
+            "hub_jaccard",
+            "outdegree_correlation"
+          ],
+          "path": "tables/graph/drift.csv",
+          "rows": 4
+        },
+        "hubs": {
+          "columns": [
+            "file",
+            "tick",
+            "rank",
+            "vertex",
+            "in_degree",
+            "out_degree",
+            "grid_x",
+            "grid_y",
+            "W",
+            "stationary_mass"
+          ],
+          "path": "tables/graph/hubs.csv",
+          "rows": 100
+        },
+        "out_degrees": {
+          "columns": [
+            "file",
+            "tick",
+            "degree",
+            "vertices"
+          ],
+          "path": "tables/graph/out_degrees.csv",
+          "rows": 526
+        },
+        "projection": {
+          "columns": [
+            "file",
+            "tick",
+            "x",
+            "y",
+            "vertices",
+            "stationary_mass"
+          ],
+          "path": "tables/graph/projection.csv",
+          "rows": 1966
+        },
+        "snapshots": {
+          "columns": [
+            "file",
+            "layout",
+            "backend",
+            "tick",
+            "next_tick",
+            "sequence",
+            "germ_sha256",
+            "branch_id",
+            "has_adc",
+            "n_nodes",
+            "directed_arc_count",
+            "self_loops",
+            "reciprocal_pairs",
+            "reciprocity",
+            "active_vertices",
+            "weak_components",
+            "largest_component",
+            "mean_out_degree",
+            "median_out_degree",
+            "max_out_degree",
+            "degree_gini",
+            "in_degree_gini",
+            "legacy_shifted_gini",
+            "kmin",
+            "tail_size",
+            "continuous_alpha",
+            "w_mean",
+            "w_std",
+            "corr_outdeg_W",
+            "territory_count",
+            "stationary_gini",
+            "walk_iterations",
+            "walk_l1_change",
+            "territory_total_mass",
+            "territory_entropy_bits",
+            "largest_territory_share",
+            "geometry_n",
+            "geometry_status",
+            "geometry_weighting",
+            "lambda_2",
+            "lambda_3",
+            "lambda_4",
+            "projection_mass",
+            "occupied_cells"
+          ],
+          "path": "tables/graph/snapshots.csv",
+          "rows": 5
+        },
+        "territories": {
+          "columns": [
+            "file",
+            "tick",
+            "territory",
+            "channel_key",
+            "mass",
+            "share"
+          ],
+          "path": "tables/graph/territories.csv",
+          "rows": 45
+        }
+      },
+      "warnings": [
+        "Drift compares equal row IDs. Confirm persistent indexing and run identity before inferring rewiring."
+      ]
+    }
+  },
+  "environment": {
+    "numpy": "2.3.5",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "zstandard": "0.25.0"
+  },
+  "inputs": [
+    {
+      "bytes": 262681,
+      "path": "state_17160.h5",
+      "root": 0,
+      "sha256": "fb82a273aea375cd00c8f295257c5ecff735672b8620adbba8405b79ea4938fb"
+    },
+    {
+      "bytes": 247651,
+      "path": "state_17220.h5",
+      "root": 0,
+      "sha256": "b0efc6feac60259e27ff6dc125c4887ba0467972c29679c14d6663b7a6e9b6d7"
+    },
+    {
+      "bytes": 261599,
+      "path": "state_17280.h5",
+      "root": 0,
+      "sha256": "414f1165967b66a91cdabc7e7eb07ef7e70d57e01ff2cc1c96411282cfc2f0d7"
+    },
+    {
+      "bytes": 261181,
+      "path": "state_17340.h5",
+      "root": 0,
+      "sha256": "986d5378ef1c6ed081939c0c1c184215f91e04bf380ff9e20999319d3f49f304"
+    },
+    {
+      "bytes": 260930,
+      "path": "state_17400.h5",
+      "root": 0,
+      "sha256": "61e4f5ec4423e25500ad401a79612f6216190a0ae67336d08f079e4fc993b341"
+    },
+    {
+      "bytes": 206493,
+      "path": "utd_events.jsonl",
+      "root": 0,
+      "sha256": "4f14f625fde5f215cfb238d7ba0d99953e1c16bc0b97c26178123ca48fce9c2a"
+    },
+    {
+      "bytes": 3309951,
+      "path": "utd_events.zip",
+      "root": 0,
+      "sha256": "cd71eb03d3bf5e82bc89e3a0b6958c2e8506a93ebc98dd713e9ecacbe19f652d"
+    }
+  ],
+  "parameters": {
+    "command": "run",
+    "null_draws": 499,
+    "only": [
+      "events",
+      "graph"
+    ],
+    "seed": 0,
+    "signals": null,
+    "width": 8
+  },
+  "roots": [
+    "Aura_run_20260222_083552"
+  ],
+  "schema": "mirum.analysis/1",
+  "version": "1.0.0"
+}

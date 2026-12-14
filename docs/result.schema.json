@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mirum analysis result, version 1",
+  "type": "object",
+  "required": ["schema", "version", "environment", "roots", "inputs", "parameters", "analyses"],
+  "properties": {
+    "schema": {"const":"mirum.analysis/1"},
+    "version":{"type":"string","pattern":"^[0-9]+[.][0-9]+[.][0-9]+"},
+    "environment":{"type":"object","required":["python"],"additionalProperties":{"type":"string"}},
+    "roots":{"type":"array","minItems":1,"items":{"type":"string"}},
+    "inputs":{"type":"array","minItems":1,"items":{"type":"object","required":["root","path","bytes","sha256"],
+      "properties":{"root":{"type":"integer","minimum":0},"path":{"type":"string","minLength":1},"bytes":{"type":"integer","minimum":0},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}},
+    "parameters":{"type":"object","required":["command"],"properties":{"command":{"enum":["run","compare"]}}},
+    "acquisition":{"type":"object","required":["clock","warnings","rows","first","last","segments"]},
+    "analyses":{"type":"object","minProperties":1,"additionalProperties":{
+      "type":"object","required":["metrics","tables","warnings"],
+      "properties":{
+        "metrics":{"type":"object","additionalProperties":{"type":["boolean","number","string","null"]}},
+        "warnings":{"type":"array","items":{"type":"string"}},
+        "tables":{"type":"object","additionalProperties":{
+          "type":"object","required":["rows","columns","path"],
+          "properties":{"rows":{"type":"integer","minimum":0},"columns":{"type":"array","items":{"type":"string"},"uniqueItems":true},"path":{"type":["string","null"]}},
+          "if":{"properties":{"rows":{"const":0}}},"then":{"properties":{"path":{"type":"null"}}},"else":{"properties":{"path":{"type":"string","pattern":"^tables/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+[.]csv$"}}}
+        }}
+      }
+    }}
+  }
+}

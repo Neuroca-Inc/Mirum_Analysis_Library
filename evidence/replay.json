@@ -1,0 +1,102 @@
+{
+  "aura_49_984_s_r2": 0.7781313925003054,
+  "graph": {
+    "drift_pairs": 0,
+    "max_arcs": 62814,
+    "max_nodes": 3000,
+    "min_arcs": 62814,
+    "min_nodes": 3000,
+    "snapshots": 1
+  },
+  "historical": {
+    "aura_o": {
+      "constant_columns": {
+        "log_text_words": 234
+      },
+      "estimable_negative": 168,
+      "estimable_negative_after_term_only": 117,
+      "estimable_positive": 334,
+      "estimable_positive_after_term_only": 385,
+      "first_window": {
+        "end": 9492,
+        "new_o_bits": 2.698952506421403,
+        "new_o_bits_complexity_times_1000": 2.698952506421403,
+        "old_o_nats": -26.23886940338873,
+        "old_o_nats_complexity_times_1000": -19.3311141244041,
+        "start": 9343,
+        "term_only_o_nats": 1.4690971496009695
+      },
+      "historical_max_abs_error_nats": 3.4425795547576854e-12,
+      "historical_negative": 766,
+      "max_minor_check_error_bits": 4.694689081929937e-12,
+      "min_abs_estimable_o_bits": 0.0026684949470610064,
+      "sensitivity_without_log_text_words": {
+        "eligible": 736,
+        "matched_sign_changes": 19,
+        "negative": 419,
+        "newly_eligible": 234,
+        "newly_eligible_negative": 232,
+        "positive": 317
+      },
+      "status": {
+        "constant_or_singular": 234,
+        "ok": 502,
+        "tick_gap": 30
+      },
+      "ticks": 7803,
+      "windows": 766
+    },
+    "vdm_te": {
+      "comparisons": 264,
+      "max_count_error": 0,
+      "max_te_error_bits": 2.7755575615628914e-16,
+      "ticks": 68403
+    }
+  },
+  "opening": {
+    "checks": 11,
+    "disagreements": 0
+  },
+  "rc1": {
+    "recorded_files": {
+      "files": 45,
+      "inputs_verified": 20,
+      "status": "verified"
+    },
+    "shared": {
+      "checks": 21,
+      "disagreements": 0
+    }
+  },
+  "saved": {
+    "files": 14,
+    "inputs_verified": 3,
+    "status": "verified"
+  },
+  "stock_first_difference": {
+    "drop": 100,
+    "edges_active": null,
+    "n": null,
+    "n_raw": null,
+    "neg": null,
+    "origins": null,
+    "pos": null,
+    "sie_gate": null,
+    "sie_runtime_valence_01": 102,
+    "sie_v2_cached_valence_01": null,
+    "td_signal": 102,
+    "vt_coverage": 101,
+    "vt_entropy": 101,
+    "vt_unique": 101
+  },
+  "telemetry": {
+    "gate": {
+      "H_rows": 1000,
+      "gate_checks": 1000,
+      "gate_mismatches": 0
+    },
+    "intervals": 998,
+    "ticks": 1000
+  }
+}
+

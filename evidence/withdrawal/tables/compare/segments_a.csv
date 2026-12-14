@@ -1,0 +1,2 @@
+source,session,first_tick,last_tick,rows,runtime_sha256,parts
+stock.csv.gz,0,0,999,1000,,1

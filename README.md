@@ -1,3 +1,5 @@
+<img width="2172" height="724" alt="nexus-banner" src="https://github.com/user-attachments/assets/51641cd2-e1c4-4496-a9f1-abb0d763521d" />
+
 # Nexus · Mirum Analysis Library 2.0.0
 
 Nexus runs Mirum on a Linux desktop. Live monitoring, Germ history, experiment design, the experiment register, all 34 analysis actions and the original tool catalog share one workspace. The desktop uses C++17, Dear ImGui, ImPlot and GLFW. A separate C++ writer records journals. The model runs in its own Python process from your chosen source tree.

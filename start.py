@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Default entry point for Nexus. Use --browser for the legacy dashboard."""
+"""Default entry point for Nexus. Use --browser for the browser dashboard."""
 import sys
 sys.dont_write_bytecode = True
 if __name__ == '__main__':

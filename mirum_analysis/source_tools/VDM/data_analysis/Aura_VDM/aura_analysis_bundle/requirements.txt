@@ -1,4 +1,0 @@
-kaleido
-statistics
-numpy
-scipy

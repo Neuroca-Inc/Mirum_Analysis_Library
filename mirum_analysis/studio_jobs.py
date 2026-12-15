@@ -354,7 +354,7 @@ class Workspace:
         mapped=[]
         for old,value in bindings.items():
             if old not in entry.get('path_bindings',[]):
-                raise ValueError('The historical path is not a listed literal: '+str(old))
+                raise ValueError('Unknown tool path binding: '+str(old))
             mapped.extend(['--map',old+'='+checked(value)])
         job=self._new('analysis','Original · '+file.name,tool='source-tool',
                       source=entry['file'],params={'arguments':selected,'bindings':mapped})

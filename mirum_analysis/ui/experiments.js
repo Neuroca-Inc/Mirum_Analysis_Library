@@ -3,7 +3,7 @@
   'use strict';
   const limits = {
     ticks:['Ticks / run',1000,1,10000000], neurons:['Neurons',1000,16,1000000],
-    walkers:['Walkers',27000,9,10000000], k:['Initial k',12,1,1024],
+    walkers:['Walkers',1200,9,10000000], k:['Initial k',12,1,1024],
     hops:['Hops',3,1,1024], every:['Save every',100,1,10000000], keep:['Keep saves',10,1,10000]
   };
   const defaults = Object.fromEntries(Object.entries(limits).map(([k,v])=>[k,v[1]]));
@@ -163,7 +163,7 @@
       if(!studio.connected||!studio.runtime){
         execution.append(el('div','xp-caption xp-offline',studio.connected?
           'Connect Mirum by starting with --runtime PATH. You can save plans now.':
-          'Start the local dashboard with python3 -B start.py and connect Mirum to queue runs.'));
+          'Start the local dashboard with python3 -B start.py --browser and connect Mirum to queue runs.'));
       }
       right.append(execution,line,heading,lanes);body.append(setup,right);root.replaceChildren(toolbar,body);
       // Bound the number of DOM controls even when all eight schedules are full.

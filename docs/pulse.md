@@ -19,7 +19,7 @@ python -m mirum_analysis run "$WALKER_BUS" --only pulse -o "$OUT/walker"
 | A study folder or its `reconstruction` directory | Separate arm rows from the study's trajectory CSVs. The study is recognized by its swaps or comparison file. |
 | One trajectory CSV | Firing sites, queue balance, launches, visits, peak activity and the three recorded response contrasts. |
 | A motion CSV such as `loop_motion.csv` | Unique applied receptors, sensor-to-application delay and receipts with at least one W change. |
-| Stock `results/difference.csv` | Dropped scout spikes beginning at first withdrawal. Ordered visit differences, field counts and adjacency differences begin one tick later. |
+| Stock `results/difference.csv` | Compare dropped scout spikes, ordered visits, field counts and adjacency by tick. |
 | Walker Bus directory or any of its three JSON files | Packet accounting, order reversal, subscriber summaries and same-map feedback controls. A saved JSON report from `Mirum_Pulse_Origin_Check.py` also yields paired-origin completion rates. |
 
 A directory scan reads timestamped `archived/*/pulses.jsonl*` before the active segment. Select the file explicitly for a single slice. A stream starting after zero reports its missing boundary checks. A file by itself can establish internal continuity only through its last complete record. A session directory also checks its end record when present. Empty or inconsistent chains fail. The reader retains the active paths, queue, per-cell summaries, and one tick of observations and arrivals. Its memory demand scales with those states and recorded delay bins. It never constructs an adjacency matrix or starts Mirum.

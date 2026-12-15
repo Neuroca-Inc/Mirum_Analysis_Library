@@ -14,7 +14,7 @@ import threading
 from urllib.parse import quote,unquote,urlsplit
 import webbrowser
 
-from . import instruments, recordings
+from . import instruments, recordings, upstream
 from .report import template, UI
 from .studio_jobs import Workspace, PACKAGE
 
@@ -25,6 +25,20 @@ ASSETS = {'style.css','studio.css','analysis.css','experiments.css',
 def homepage():
     catalog=json.dumps(instruments.catalog(),ensure_ascii=True,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
     return (UI/'studio.html').read_text(encoding='utf8').replace('<!--TOOLS-->',catalog)
+
+
+def source_browser():
+    rows = []
+    for tool in upstream.catalog()['files']:
+        if tool['kind'] == 'code':
+            options, _ = upstream.verified_tool(tool)
+            rows.append({key: options[key] for key in ('file', 'repo', 'flags', 'path_bindings', 'syntax_error')
+                         if options.get(key)})
+    payload = json.dumps(rows, separators=(',', ':')).replace('<', r'\u003c')
+    page = (UI / 'source-tools.html').read_text(encoding='utf8')
+    start, body = page.split('<script id="catalog" type="application/json">', 1)
+    _, end = body.split('</script>', 1)
+    return start + '<script id="catalog" type="application/json">' + payload + '</script>' + end
 
 
 def _codec(obj):
@@ -71,10 +85,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply({'error':'Invalid dashboard session'},403)
         route=unquote(urlsplit(self.path).path[len(self.server.prefix):])
         try:
-            if route in ('','index.html'):
+            if route in ('','index.html','START.html'):
                 return self._reply(self.server.home,kind='text/html; charset=utf-8')
             if route=='source-tools.html':
-                return self._file(UI/'source-tools.html','text/html; charset=utf-8')
+                return self._reply(source_browser().encode(), kind='text/html; charset=utf-8')
             if route=='charts.html':
                 return self._reply(self.server.charts,kind='text/html; charset=utf-8')
             if route.startswith('mirum_analysis/ui/'):

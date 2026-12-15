@@ -3,6 +3,7 @@ import contextlib
 import gzip
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,8 +17,15 @@ from mirum_analysis.reconcile import reconcile
 from mirum_analysis import events
 from mirum_analysis import scalar
 
-BASE=Path(__file__).resolve().parents[1]
-EX=BASE/'examples/recordings'
+def legacy_root():
+    if os.getenv('MIRUM_LEGACY_ROOT'):
+        return Path(os.environ['MIRUM_LEGACY_ROOT']).expanduser().resolve()
+    if os.getenv('MIRUM_RESEARCH'):
+        return Path(os.environ['MIRUM_RESEARCH']).expanduser().resolve()/'corpus/analysis-library/legacy'
+    return None
+
+
+LEGACY = legacy_root()
 
 
 class Contract(unittest.TestCase):
@@ -144,7 +152,10 @@ class Contract(unittest.TestCase):
             compare(self.p,q,signals=['x','y'])
 
     def test_named_arms(self):
-        p=EX/'stock.csv.gz'
+        p = self.d/'arms.csv.gz'
+        samples = 'arm,tick,x\n' + ''.join(
+            f'{arm},{tick},{tick * 2}\n' for arm in ('original', 'repeat') for tick in range(5))
+        p.write_bytes(gzip.compress(samples.encode('utf-8')))
         with self.assertRaises(ValueError):
             read_ticks(p)
         self.assertEqual(compare(p,p,arm_a='original',arm_b='repeat').results['compare']['metrics']['changed_signals'],0)
@@ -154,31 +165,61 @@ class Contract(unittest.TestCase):
            'pulse':{'metrics':dict(start_tick=0,end_tick=0,updates=1,firings=4)}}
         self.assertEqual(reconcile(r)['metrics']['disagreements'],1)
 
+    def archive_fixture(self, directory, *required):
+        if not LEGACY:
+            self.skipTest('Set MIRUM_RESEARCH or MIRUM_LEGACY_ROOT for archive tests')
+        root = LEGACY/directory
+        for name in required:
+            if not (root/name).is_file():
+                self.skipTest(f'External fixture unavailable: {directory}/{name}')
+        return root
+
+    def test_archived_arms(self):
+        p = self.archive_fixture('examples/recordings', 'stock.csv.gz')/'stock.csv.gz'
+        with self.assertRaises(ValueError):
+            read_ticks(p)
+        result = compare(p,p,arm_a='original',arm_b='repeat')
+        self.assertEqual(result.results['compare']['metrics']['changed_signals'],0)
+
     def test_real_opening(self):
-        job=analyze(EX/'opening',only='telemetry,events,pulse')
+        folder = self.archive_fixture('examples/recordings/opening', 'events.jsonl.gz',
+                                      'motor_traces.jsonl.gz', 'pulses.jsonl.gz')
+        job=analyze(folder,only='telemetry,events,pulse')
         self.assertEqual(job.results['pulse']['metrics']['firings'],3850)
         self.assertEqual(job.results['crosscheck']['metrics'],{'checks':11,'disagreements':0})
 
     def test_reference_restart(self):
-        r=analyze(EX/'telemetry',only='telemetry,clock,derive').results
+        folder = self.archive_fixture('examples/recordings/telemetry')
+        sessions = [p for p in folder.glob('session-*') if p.is_dir()]
+        if len(sessions) < 2:
+            self.skipTest('External fixture requires both telemetry sessions')
+        for session in sessions:
+            self.archive_fixture(session.relative_to(LEGACY), 'events.jsonl.gz',
+                                 'runtime_identity.json', 'end.json')
+        r=analyze(folder,only='telemetry,clock,derive').results
         self.assertEqual(r['telemetry']['metrics']['ticks'],1000)
         self.assertEqual(r['clock']['metrics']['intervals'],998)
         self.assertEqual(r['derive']['metrics']['gate_checks'],1000)
         self.assertEqual(r['derive']['metrics']['gate_mismatches'],0)
 
     def test_archived_sources(self):
+        self.archive_fixture('mirum_analysis/resources', 'tools.json')
         all_paths=list(search(all_paths=True))
         self.assertEqual(len(all_paths),497)
         self.assertEqual(len(list(search(role='analysis'))),88)
+        self.assertTrue(list(search(term='criticality',role='analysis')))
+        with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(['catalog','NoSuchScriptXYZ']),1)
+
+    def test_archived_restore(self):
+        self.archive_fixture('mirum_analysis/resources', 'inventory.csv', 'sources.zip')
         self.assertEqual(restore(self.d/'code'),680)
         self.assertEqual(verify(self.d/'code')['files'],680)
-        self.assertTrue(list(search(term='criticality',role='analysis')))
 
     def test_cli(self):
         with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(['run',str(self.p),'--only','telemetry','-o',str(self.d/'run')]),0)
             self.assertEqual(main(['verify',str(self.d/'run')]),0)
-            self.assertEqual(main(['catalog','NoSuchScriptXYZ']),1)
             self.assertEqual(main(['run',str(self.p),'--only','invented','-o',str(self.d/'bad')]),2)
             self.assertFalse((self.d/'bad').exists())
 

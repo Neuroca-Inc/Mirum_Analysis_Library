@@ -10,7 +10,8 @@ def main():
     p=Path(sys.argv[1])
     work=Path(sys.argv[2]).resolve()
     maps=json.loads(sys.argv[3])
-    args=sys.argv[4:]
+    root=Path(sys.argv[4]).resolve()
+    args=sys.argv[5:]
     code=p.read_bytes()
     if maps:
         tree=ast.parse(code,filename=str(p))
@@ -27,7 +28,8 @@ def main():
     # Retain local imports for source scripts bundled alongside common.py.
     dirs=[]
     for parent in p.parents:
-        if parent.name=='source_tools':break
+        if not parent.is_relative_to(root):
+            break
         dirs.append(str(parent))
     sys.path[:0]=dirs
     sys.argv=[str(p),*args]

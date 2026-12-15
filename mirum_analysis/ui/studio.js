@@ -46,7 +46,7 @@ let page='overview',monitor='',conversation='',job='',germ='',parent=null,record
 let sample={cursor:0},recordSearch='',jobSearch='',runSearch='';
 const jobsFor=()=>app.jobs.filter(j=>j.kind==='run');
 async function request(name,payload={}){
-  if(!linked)throw Error('Start the local dashboard with python3 -B start.py');
+  if(!linked)throw Error('Start the local dashboard with python3 -B start.py --browser');
   const response=await fetch(name,{method:'POST',headers:{'Content-Type':'application/json','X-Mirum-Client':'studio'},body:JSON.stringify(payload)});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'Local request failed');
@@ -59,10 +59,10 @@ function dialog(title,...content){
   d.showModal();return d;
 }
 function setup(){
-  const cmd='python3 -B start.py --runtime ../Mirum_v0.6.0-rc.2 --workspace ../Mirum_Workspace';
+  const cmd='python3 -B start.py --browser --runtime ../Mirum_v0.6.0-rc.2 --workspace ../Mirum_Workspace';
   dialog('Local setup',el('h3','','Launch from the extracted analysis folder on Linux'),
     el('p','','Use an existing Mirum environment with the analysis dependencies. Put the extracted rc.2 folder beside this folder for automatic detection.'),
-    el('pre','','python3 -B start.py'),el('p','','To choose the installation and the location for new runs, use your own paths here.'),
+    el('pre','','python3 -B start.py --browser'),el('p','','To choose the installation and the location for new runs, use your own paths here.'),
     el('pre','',cmd+' \\\n  --input /path/to/recordings'),
     el('p','','Repeat --input for more read-only folders. Keep the terminal open. The local URL includes a private session key.'),
     kv({'Service':app.connected?'Connected':'Offline','Runtime':app.runtime||'Disconnected','Workspace':app.workspace,'HDF5':app.connected?(app.hdf5?'Available':'Install h5py'):'—'}));
@@ -99,7 +99,10 @@ function go(id,preset){
   if(id==='analysis'&&(preset||!$('analysis').childElementCount))window.analysisView($('analysis'),preset);
   if(id==='experiments'&&(preset||!$('experiments').childElementCount))window.experimentView($('experiments'),preset);
   if(id==='charts'&&!$('charts').childElementCount){
-    const f=el('iframe');f.title='Custom charts';f.src='charts.html';$('charts').append(f);
+    const f=el('iframe');f.title='Custom charts';const packed=$('portable-charts');
+    if(packed) f.srcdoc=packed.content.querySelector('textarea').value;
+    else f.src='charts.html';
+    $('charts').append(f);
   }
   if(id==='jobs'||id==='runs')renderJobs(true);
   if(id==='germs')loadGerms(preset?.path).catch(error);
@@ -112,8 +115,8 @@ function setStatus(){
   $('connection').classList.toggle('good',!!ready);
   $('start-run').disabled=$('start-chat').disabled=!ready;
   const banner=$('banner');banner.hidden=!!ready;
-  if(!ready)banner.replaceChildren(!app.connected?(linked?'Local service unavailable. Reopen the URL printed by the launcher.':'Open the local dashboard for models, analysis and experiments.'):(app.runtime?'Install h5py in this Python environment.':'Connect Mirum to launch a model.'),
-    el('code','',app.connected?'python3 -B start.py --runtime /path/to/Mirum_v0.6.0-rc.2':'python3 -B start.py'),btn('Setup',setup,'sp-link'));
+  if(!ready)banner.replaceChildren(!app.connected?(linked?'Local service unavailable. Reopen the URL printed by the launcher.':'Offline · Charts and planning are ready. For live runs and analysis, launch'):(app.runtime?'Install h5py in this Python environment.':'Connect Mirum to launch a model.'),
+    el('code','',app.connected?'python3 -B start.py --browser --runtime /path/to/Mirum_v0.6.0-rc.2':'python3 -B start.py --browser'),btn('Setup',setup,'sp-link'));
   $('work-location').textContent=app.workspace||'Local charts and tool configuration';
   $('work-location').title=app.workspace||'';
   $('disk').textContent=app.connected?bytes(app.free)+' free':'';
@@ -151,7 +154,7 @@ const field=(key,name,value,min,max,group)=>{
   $(group).append(el('label','stacked',name,i));
 };
 field('ticks','Ticks',1000,1,10000000,'basic');field('seed','Seed',0,0,4294967295,'basic');
-for(const params of [['neurons','Neurons',1000,16,1000000],['k','Connections · k',12,1,1024],['walkers','Walkers',27000,9,10000000],['hops','Hops',3,1,1024],['name','Given name','mirum'],['surname','Surname','native']])field(...params.slice(0,3),params[3],params[4],'geometry');
+for(const params of [['neurons','Neurons',1000,16,1000000],['k','Connections · k',12,1,1024],['walkers','Walkers',1200,9,10000000],['hops','Hops',3,1,1024],['name','Given name','mirum'],['surname','Surname','native']])field(...params.slice(0,3),params[3],params[4],'geometry');
 field('every','Save every (ticks)',100,1,10000000,'saves');field('keep','Engrams to retain',10,1,10000,'saves');
 function launchMode(g,mode){
   parent=g?{[mode]:g.path}:null;

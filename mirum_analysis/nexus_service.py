@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import threading
-from . import instruments, upstream
+from . import __version__, instruments, upstream
 from .studio_jobs import Workspace, uid, title, utc, json_file, _TERMINAL, regular, tail
 from .nexus_workspace import WorkspaceIndex
 
@@ -258,7 +258,7 @@ class Nexus(Workspace):
         op=m['action']
         if op=='init':
             return dict(workspace=str(self.root),runtimes=list(self.branches),tools=instruments.catalog(),
-                        charts=str(BASE/'charts.html'),version='2.0.0',inputs=[str(p) for p in self.roots.values()])
+                        charts=str(BASE/'charts.html'),version=__version__,inputs=[str(p) for p in self.roots.values()])
         if op=='status': return self.summary(m.get('offset',0),m.get('query',''))
         if op=='browse': return self.browse(m.get('path',''))
         if op=='transcript':

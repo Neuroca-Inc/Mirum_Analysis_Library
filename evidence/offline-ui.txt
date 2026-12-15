@@ -1,2 +1,0 @@
-Catalog filters, aliases and 8 recipes passed
-24 signal selectors and pointer lookups passed

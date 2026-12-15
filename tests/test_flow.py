@@ -1,14 +1,11 @@
 """Direct witnesses for lag, conditioning, information units and null controls."""
 from copy import deepcopy
 import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
 
 import numpy as np
 
-from mirum_analysis import flow, flow_replay
+from mirum_analysis import flow
 
 
 def delayed(n=600, shift=2, seed=33):
@@ -151,15 +148,6 @@ class FlowTests(unittest.TestCase):
         self.assertIsNone(windows[1]["o_bits"])
         with self.assertRaises(ValueError):
             list(flow.information_windows(x, [0]*len(x)))
-
-    def test_replay_requires_correct_inputs(self):
-        with TemporaryDirectory() as tmp:
-            p = Path(tmp) / "other.zip"
-            with ZipFile(p, "w") as z:
-                z.writestr(flow_replay._FILES["goal_results"][0], b"altered")
-            with self.assertRaisesRegex(ValueError, "changed"):
-                flow_replay.replay(p)
-
 
 if __name__ == "__main__":
     unittest.main()

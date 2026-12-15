@@ -1,2 +1,0 @@
-segment,n,epoch,returns_20_200,top10_return_share,top10_occupancy_share,start_tick,end_tick,source,fields,baseline_random_pair_rr,mean_rr,peaks
-0,1000,all,2748,0.5869723435225619,0.307,0,999,telemetry_svd,"connectome_entropy,complexity_cycles,firing_var,vt_unique,active_edges,sie_v2_reward_mean",0.0761,0.08040807578360923,49

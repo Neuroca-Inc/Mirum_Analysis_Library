@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mirum-analysis"
-version = "2.0.0"
+version = "2.0.1"
 authors = [{name = "Justin K. Lietz"}]
 description = "Mirum / VDM analysis instruments and local run dashboard"
 readme = "README.md"
@@ -31,4 +31,4 @@ packages = ["mirum_analysis"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-mirum_analysis = ["resources/*.csv", "resources/*.json", "resources/*.zip", "ui/style.css", "ui/data.js", "ui/plots.js", "ui/board.js", "ui/plotly.min.js", "ui/dashboard_template.html", "ui/studio.html", "ui/studio.js", "ui/studio.css", "ui/analysis.js", "ui/analysis.css", "ui/experiments.js", "ui/experiments.css", "ui/source-tools.html", "ui/source-tools.js", "source_tools/**/*", "source_tools/Cognitive_Runtime_Papers/Historical/Predictive_Feature_Architectures_Lietz.zip.contents/Predictive_Feature_Architectures_Lietz/lean4/review-ready-lean-template.zip.contents/review-ready-lean-template/.devcontainer/postCreate.sh"]
+mirum_analysis = ["ui/style.css", "ui/data.js", "ui/plots.js", "ui/board.js", "ui/plotly.min.js", "ui/dashboard_template.html", "ui/studio.html", "ui/studio.js", "ui/studio.css", "ui/analysis.js", "ui/analysis.css", "ui/experiments.js", "ui/experiments.css", "ui/source-tools.html", "ui/source-tools.js"]

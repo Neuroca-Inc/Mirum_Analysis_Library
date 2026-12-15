@@ -26,7 +26,7 @@ import threading
 # Default, minimum, maximum. These are bounds for dashboard submissions.
 _BOUNDS = {
     "seed": (0, 0, 2**32 - 1), "neurons": (1000, 16, 1_000_000),
-    "k": (12, 1, 1024), "walkers": (27000, 9, 10_000_000),
+    "k": (12, 1, 1024), "walkers": (1200, 9, 10_000_000),
     "hops": (3, 1, 1024), "ticks": (1000, 1, 10_000_000),
     "every": (100, 1, 10_000_000), "keep": (10, 1, 10000),
 }

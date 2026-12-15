@@ -1,16 +1,20 @@
 <img width="2172" height="724" alt="nexus-banner" src="https://github.com/user-attachments/assets/51641cd2-e1c4-4496-a9f1-abb0d763521d" />
 
-# Nexus · Mirum Analysis Library 2.0.0
+# Nexus · Mirum Analysis Library 2.0.1
 
-Nexus runs Mirum on a Linux desktop. Live monitoring, Germ history, experiment design, the experiment register, all 34 analysis actions and the original tool catalog share one workspace. The desktop uses C++17, Dear ImGui, ImPlot and GLFW. A separate C++ writer records journals. The model runs in its own Python process from your chosen source tree.
+Nexus runs Mirum on a Linux desktop. Live monitoring, Germ history, experiment design, the experiment register, all 34 built-in analysis actions and any local tools share one workspace. The desktop uses C++17, Dear ImGui, ImPlot and GLFW. A separate C++ writer records journals. The model runs in its own Python process from your chosen source tree.
 
 **Neuroca, Inc.**
 
-## Repository contents
+## Open Nexus
 
-Run the desktop from this checkout. For the Python tools alone, install the checkout with `python3 -m pip install .` in a dedicated environment. The repository adds the original `catalog` and `restore` commands to the Nexus command line. The companion ZIP contains the standalone 2.0 analysis tools. The wheel in `dist/` is the archived 1.0 release.
+| What you want to do | How to open it |
+| --- | --- |
+| Run Mirum and watch live signals in the native desktop | Run `python3 -B start.py` from this folder on Linux. |
+| Use the browser dashboard with a local workspace | Run `python3 -B start.py --browser`. Keep the terminal open. |
+| Explore analysis tools, plan experiments or chart your own data offline | Open [START.html](START.html) in your browser after downloading it. Choose **Charts → Open files** for local data. |
 
-Open [START.html](START.html) locally to browse the original index and the historical recording examples. [Version 1.0](README-1.0.md) documents that release. [Reproduction](docs/reproduce.md) covers the original measurements and [Nexus checks](RELEASE_CHECKS.md) covers the desktop. Keep new recordings, private register exports and research findings outside the source tree.
+The offline dashboard is self-contained. Starting a model, chatting with it or running a Python analysis requires the launcher. [index.html](index.html) uses the same interface with local assets from the extracted folder.
 
 ## Start on the work volume
 
@@ -40,7 +44,7 @@ Additional options
 | `--branch ../August/source` | Add a trusted runtime to the branch selector for comparison. Repeat as needed. |
 | `--software --fps 20` | Request Mesa CPU rendering at 20 frames per second. The normal cap is 30. |
 | `--build-only` | Compile and exit. `--no-build` uses an existing build. |
-| `--browser` | Start the earlier browser dashboard and its original driver. Use Nexus for shared-memory capture and single-file Engrams. |
+| `--browser` | Start the local browser dashboard and its Python driver. Use Nexus for shared-memory capture and single-file Engrams. |
 
 For a new Python environment, point the paths below at the external work volume. The environment is separate from the runtime and recordings.
 
@@ -58,7 +62,7 @@ python3 -B start.py
 3. **Germs** opens history, birth configuration, reports and saved boundaries. Continue a chosen Engram, select the latest, or replay from birth. Both create new output. **Jobs & recordings** shows the live queue, closed runs, transcripts, reports, register links and diagnostics. Refresh the Germ index after adding external files.
 4. **Experiments** supports up to eight conditions and 32 runs with input schedules, seed lists, settings and trusted runtime branches. The first arm is the baseline. The app reuses one birth per identical runtime and birth configuration at each seed. Distinct runtime trees or birth settings create separate Germs. Conditions accept JSON overrides such as `{"walkers": 1200, "clock": "work"}`. Pairwise reports use matched ticks. Live messaging is disabled during scheduled comparisons. Save a plan in the workspace and load it again from its JSON file.
 5. **Register** imports a copy of the supplied CSV into a local SQLite index. Imports are transactional and a repeated file digest is ignored. Use the type, search and study controls to reach runs, checks, evidence and packages. Edit findings or research notes on the selected entry. **Export to workspace** writes a new CSV. Register tracking records requested and effective parameters, runtime identity, durations, outputs, analysis results and individual checks. Research conclusions are editable by the investigator. Raw files larger than 32 MiB carry their paths and sizes without an additional digest pass.
-6. **Analysis** queues an instrument with the same typed options as the library CLI. Choose a closed source under the workspace or an input root. The controller runs one job at a time. Use **Cross-check streams** to inspect coverage, storage and signal agreement. Use **Find first divergence** for native pulse comparisons. **Original tools** lists 286 source and reference files. Execution uses the existing isolated runner for supported entries. A dependency or an incompatible input can prevent a particular historical script from running.
+6. **Analysis** queues an instrument with the same typed options as the library CLI. Choose a closed source under the workspace or an input root. The controller runs one job at a time. Use **Cross-check streams** to inspect coverage, storage and signal agreement. Use **Find first divergence** for native pulse comparisons. **Original tools** lists 140 code entries and 13 supporting files. Execution uses the existing isolated runner for supported entries. A dependency or an incompatible input can prevent a particular historical script from running.
 7. **Reports & charts** opens text, HDF5 structure and paged CSV/TSV tables with an interactive ImPlot view. Use an analysis job's report button for its interactive HTML dashboard or open the blank chart editor. Data stays local. The browser is only needed for HTML reports and the legacy chart editor.
 
 ## Recording contract
@@ -71,9 +75,11 @@ Read [runtime and clocks](docs/nexus-driver.md), [shared memory and journal guar
 
 ## Original analysis tools
 
-Open **Original tools** in the dashboard or run `python -B -m mirum_analysis source list`. Both pinned Git tool trees, Aura’s nested scripts and the original eight-paper analysis source are included. See [Original analysis tools](docs/source-tools.md) for the tool IDs, runner, input contracts and verification. The two historical transcript files stay in the internal research corpus. Tools requiring those inputs use the original study directory.
+All 34 built-in actions are available on a clean installation. **Original tools** loads external scripts from a separate `Nexus_Tools` directory beside this folder. Set `MIRUM_SOURCE_TOOLS` to select a different installation. [Connecting local tools](docs/source-tools.md) covers verification, inputs and execution.
 
-## Legacy browser dashboard
+The [Mirum-Research index](https://github.com/Neuroca-Inc/Mirum-Research/tree/main/corpus/analysis-library) tracks archival materials separately. To search and restore the original 1.0 inventory from an authorized extraction, set `MIRUM_RESEARCH` to the extraction root or `MIRUM_LEGACY_ROOT` to its legacy folder. Without those variables, `catalog` and `restore` use the tools installed with Nexus.
+
+## Browser dashboard
 
 Extract the analysis folder on your work volume. Keep the trusted **Mirum_v0.6.0-rc.2** runtime in a separate folder beside it. Activate the runtime's Python environment. From the extracted analysis directory on Linux run
 
@@ -171,7 +177,6 @@ python -B -m mirum_analysis compare "$A" "$B" -o "$OUT/comparison"
 
 Use `python -B -m mirum_analysis COMMAND --help` for CLI options. The supplemental modules have their own invocation in each guide. The [schema](docs/result.schema.json) defines the analysis result. Run `python -B -m mirum_analysis verify .` on a clean extraction to check every listed byte and detect unexpected files. See [notices](NOTICE.md) for source terms.
 
+## Command line
 
-## Agent CLI and installable skill
-
-The console command is **`mirum-analysis`**. Extract **`Mirum_Analysis_Skill_2.0.0.zip`**, register the contained `mirum-analysis/` skill folder, and run its `scripts/install.py` with your analysis virtual environment's Python. The skill includes the exact wheel and verifier; the default install is offline. Invoke **`$mirum-analysis`** in your agent. The unpacked library itself works without wheel installation by using `python -B -m mirum_analysis`.
+Use `python3 -B -m mirum_analysis --help` from the extracted folder. Installing the Python package with `python3 -m pip install .` also provides `mirum-analysis` and `mirum-studio`. For a separate tool installation set `MIRUM_SOURCE_TOOLS` before launching the installed commands.

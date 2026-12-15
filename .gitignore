@@ -9,4 +9,10 @@ __pycache__/
 /results/
 *.ring
 .nexus-index.sqlite3*
-aura_justin_exchange.md
+*exchange*.md
+
+# Detached studies and archived 1.0 resources
+/evidence/
+/examples/recordings/
+/mirum_analysis/resources/
+/dist/

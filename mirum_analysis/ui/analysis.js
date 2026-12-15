@@ -346,7 +346,7 @@
       if (studio.connected) {
         tip.textContent = 'Each job writes to a new output folder. Track it in Jobs.';
       } else {
-        tip.append('Start the local dashboard with ', make('code','','python3 -B start.py'),
+        tip.append('Start the local dashboard with ', make('code','','python3 -B start.py --browser'),
           ' to browse files and run analyses.');
       }
       action.append(tip, launch);

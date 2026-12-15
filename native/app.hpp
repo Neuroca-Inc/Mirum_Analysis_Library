@@ -507,6 +507,8 @@ struct App {
         SameLine();if(Button("Search")||q)rpc.request("sources",{{"query",sourceQuery}});
         auto& list=rpc.get("sources");int pos=pager(list,40);
         if(pos>=0)rpc.request("sources",{{"query",sourceQuery},{"offset",pos}});
+        if(!list.empty() && at(list,"items").empty())
+            wrap(sourceQuery.empty() ? "Place Nexus_Tools beside Nexus or set MIRUM_SOURCE_TOOLS before launch." : "No tools match this search.");
         for(auto& r:at(list,"items")){
             auto id=str(r,"file");PushID(id.c_str());
             if(Selectable(brief(base(id),34).c_str(),original==id)){original=id;rpc.request("source_read",{{"tool",id}});args="[]";bindings="{}";}

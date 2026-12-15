@@ -1,4 +1,0 @@
-signal,finite_pairs,contiguous_runs,runs_at_least_32,rows_used,omitted
-sie_v2_valence_01,1000,2,2,1000,0
-sie_gate,1000,2,2,1000,0
-pulse_spikes,1000,2,2,1000,0

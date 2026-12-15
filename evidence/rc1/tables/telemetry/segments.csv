@@ -1,3 +1,0 @@
-source,session,first_tick,last_tick,rows,runtime_sha256,parts
-events.jsonl,0,0,899,900,3efcc5c79255bf4dce71d6f3aa55f2705ba0031cfb4b81ba527f75c5b0f733e2,1
-events.jsonl,1,900,999,100,3efcc5c79255bf4dce71d6f3aa55f2705ba0031cfb4b81ba527f75c5b0f733e2,1

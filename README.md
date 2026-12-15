@@ -4,7 +4,7 @@
 
 Nexus runs Mirum on a Linux desktop. Live monitoring, Germ history, experiment design, the experiment register, all 34 analysis actions and the original tool catalog share one workspace. The desktop uses C++17, Dear ImGui, ImPlot and GLFW. A separate C++ writer records journals. The model runs in its own Python process from your chosen source tree.
 
-By **Justin K. Lietz** · Neuroca, Inc.
+**Justin K. Lietz** · Neuroca, Inc.
 
 ## Repository contents
 

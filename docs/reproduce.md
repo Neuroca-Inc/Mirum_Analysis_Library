@@ -1,6 +1,6 @@
 # Run the checks
 
-Use a new working directory on the designated work volume. Extract the ZIP completely. Start in its top-level project directory. Keep the original ZIPs and the extracted recordings separate from the code. The source and the supplied pure Python wheel expose the same package.
+Use a new working directory on the designated work volume. Extract the ZIP completely. Start in its top-level project directory. Keep the original ZIPs and the extracted recordings separate from the code. The wheel in `dist/` preserves 1.0.0. Use the current checkout for the combined library. See [Nexus verification](../RELEASE_CHECKS.md) for the native build and external integration checks.
 
 The recorded environment was CPython 3.12.16, Linux x86-64, NumPy 2.3.5, SciPy 1.17.0, zstandard 0.25.0 and system libhdf5 1.14.5. The native code needs neither pandas nor a running Mirum process. External archive examples may need the archived dependencies in [original runs](original-runs.md). Python 3.11+ is the target interface. The recorded test host used 3.12.16.
 
@@ -16,6 +16,7 @@ python -m mirum_analysis verify evidence/withdrawal
 python -m mirum_analysis verify evidence/aura
 python tools/build_catalog.py --project . --check-only
 PYTHONPATH=. python tools/replay.py
+make -C native/transport
 python -m unittest discover -s tests -v
 ```
 

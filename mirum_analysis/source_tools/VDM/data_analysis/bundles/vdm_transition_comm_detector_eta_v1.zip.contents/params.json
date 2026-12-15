@@ -1,0 +1,23 @@
+{
+  "W": 250,
+  "lags_min": -250,
+  "lags_max": 250,
+  "metrics_cont": [
+    "vt_coverage",
+    "vt_entropy",
+    "connectome_entropy",
+    "active_edges",
+    "b1_z",
+    "reconfig_score",
+    "sie_total_reward",
+    "sie_valence_01"
+  ],
+  "metrics_bin": [
+    "has_input",
+    "did_say",
+    "b1_spike",
+    "reconfig_spike"
+  ],
+  "coherence_window_size": 2000,
+  "coherence_window_stride": 500
+}

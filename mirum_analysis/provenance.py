@@ -9,6 +9,10 @@ import os
 import re
 import tempfile
 from pathlib import Path, PurePosixPath
+if __package__:
+    from . import nexus_paths as paths_io
+else:
+    import nexus_paths as paths_io
 from contextlib import contextmanager
 
 NAME = re.compile(r'^[a-zA-Z][a-zA-Z0-9_-]*$')
@@ -29,8 +33,11 @@ def tracked(root):
     root=Path(root).resolve(strict=True)
     if root.is_file():
         return {root:file_state(root),**{p.resolve():file_state(p) for name in
-                ('end.json','runtime_identity.json') if (p:=root.with_name(name)).is_file()}}
-    dirs = [root,*root.glob('session-*'),root/'reconstruction',root/'snapshots',root/'engrams',root/'results']
+                ('end.json','runtime_identity.json') if (p:=paths_io.companion(root, name)).is_file()}}
+    dirs = [root,*root.glob('session-*'),root/'reconstruction',root/'snapshots',root/'engrams',root/'engrams'/'io_device',root/'results']
+    if paths_io.one(root/'run', 'germ.json').is_file():
+        run=root/'run'
+        dirs.extend([run,*run.glob('session-*'),run/'engrams',run/'engrams'/'io_device'])
     dirs.extend(sub for d in tuple(dirs) for sub in (d/'archived').glob('*') if sub.is_dir())
     return {f.resolve():file_state(f) for d in dirs
             if d.is_dir() for f in d.iterdir() if f.is_file()}
@@ -65,9 +72,38 @@ def relative(key):
     return p
 
 
+def output_path(target):
+    """Keep results out of the installed module or unpacked source tree.
+
+    File writers still need exclusive creation. Resolve parent links before
+    checking the boundary, and reject a final link even when it is dangling.
+    """
+    path = Path(target).expanduser()
+    if path.is_symlink():
+        raise FileExistsError(f'Output points to a symlink: {path}')
+    path = path.resolve()
+    package = Path(__file__).resolve().parent
+    if path.is_relative_to(package):
+        raise ValueError(f'Choose an output outside the Mirum analysis package ({package})')
+    # Installed and source copies can coexist. Check for a project enclosing
+    # the destination even when Python imported a different copy.
+    for source in path.parents:
+        marker = source / 'pyproject.toml'
+        if not marker.is_file() or not (source/'mirum_analysis'/'__init__.py').is_file():
+            continue
+        import tomllib
+        try:
+            project = tomllib.loads(marker.read_text(encoding='utf-8')).get('project', {})
+        except (OSError, ValueError) as error:
+            raise ValueError('Cannot determine Mirum source boundary') from error
+        if project.get('name', '').replace('_', '-').lower() == 'mirum-analysis':
+            raise ValueError(f'Choose an output outside the Mirum analysis package ({source})')
+    return path
+
+
 @contextmanager
 def fresh(target):
-    target=Path(target).expanduser().absolute()
+    target=output_path(target)
     if target.exists() or target.is_symlink():
         raise FileExistsError(f'Output already exists. Choose a fresh location: {target}')
     target.parent.mkdir(parents=True,exist_ok=True)

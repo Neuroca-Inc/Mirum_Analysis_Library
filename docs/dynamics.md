@@ -4,11 +4,10 @@ Use this panel to find the time scales of an observable, compare its temporal or
 
 ## Start with an explicit signal
 
-Set `SRC` to the extracted `Analysis_Tools` directory. The following command reads the first calibrated interval from the original VDM recording. The upper bound is exclusive.
+Set `TICKS` to one scalar table and `OUT` to a working directory outside the package and recording. Select a shorter interval with `--start` and `--stop` on the recorded clock.
 
 ```sh
-python -m mirum_analysis run "$SRC/vdm_data_analysis/bundles/vdm_four_proofs_fullrun_pack_v2/tables/tick_table_full.csv.gz" \
-  --only dynamics --signals firing_var --start 0 --stop 8248 -o first_firing_interval
+python -m mirum_analysis run "$TICKS" --only dynamics --signals firing_var -o "$OUT/dynamics"
 ```
 
 For an in-memory Mirum trace, use one run and one experimental arm. Exact keys keep each original source name visible.
@@ -30,8 +29,8 @@ print(signal["start_tick"], signal["end_tick"], signal.get("psd_beta"))
 
 # Use the same complete support for each member of a larger control ensemble.
 a, b = signal["start_tick"], signal["end_tick"]
-series = [r["firing_var"] for r in rows if a <= r["tick"] <= b]
 if signal["status"] == "ok":
+    series = [r["firing_var"] for r in rows if a <= r["tick"] <= b]
     trials = surrogate_controls(series, seed=0, replicates=16)
 ```
 
@@ -63,7 +62,7 @@ For size and duration, the tail estimate uses the historical continuous approxim
 
 ## Original instruments and changes
 
-Paths are relative to the dated source collection. `MC` below means `Mirum_Cognition_Analytics` and `TS` means `tools/data_analysis/03_dynamics_timeseries`.
+These identifiers refer to the original source collection. `MC` below means `Mirum_Cognition_Analytics` and `TS` means `tools/data_analysis/03_dynamics_timeseries`.
 
 | Source | SHA-256 prefix | Reused definition or explicit change |
 | --- | --- | --- |
@@ -72,21 +71,4 @@ Paths are relative to the dated source collection. `MC` below means `Mirum_Cogni
 | MC/Mirum_Cognitive_Runtime_Paper_Reuse_v0.1/mirum_regime_observer.py | dfd41e219358da0a | Standardized edge count and outgoing Gini. Four deterministic extrema starts replace the randomized two-centroid initialization. |
 | TS/02_four_proofs.py | 270c070b1702124c | Strict excess episodes and Hellinger distance. Here the distance compares successive scalar histograms. |
 | TS/endogenous_clock_metrics.py | a14a83618168dbfb | Windowed frequency and spectral concentration. This panel uses Welch normalization. |
-| TS/f13_state_space_recurrence.py | a0440a95b9c928be | Three-PC lag recurrence, peak prominence and PC1/PC2 return cells. The present calculation splits at missing ticks and at supplied epoch changes. The numeric reader omits text labels. For historical epochs, pass `epoch` in each Python row as in the archived replay test. |
-
-### Reproduce the checks
-
-```sh
-MIRUM_ANALYSIS_SOURCE="$SRC" python -m unittest discover -s tests -p 'test_dynamics.py' -v
-```
-
-The original 29,177-row compressed VDM table has SHA-256 `af6ea8ea187f1f9e3a293ac8ffc9365bd2945af18114fdfc91d76c01f8b3b636`. Full-support control calls reproduce the saved criticality calibrations on the two indicated intervals, inclusive. Both the shuffle counts and the affected interval matter.
-
-| Historical firing variance | Observed β | Observed episodes | Longest | IID episodes | Block episodes | IAAFT episodes |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0–8,247 | 1.198050 | 128 | 116 | 1,553 | 172 | 880 |
-| 8,264–16,504 | 1.036648 | 134 | 108 | 1,555 | 179 | 113 |
-
-The first segment's IAAFT β was 0.008677 against 1.198050 observed. Its spectral mismatch makes a phase-only explanation unsafe. The middle segment's corresponding values were 1.050403 and 1.036648.
-
-The 485 archived snapshots reproduce all eight structural transitions at ticks 1,260, 6,060, 7,020, 8,880, 9,180, 22,560, 22,980 and 25,500. The first two Aura epochs reproduce 1,200 lag rates and 9,815 and 25,440 same-cell returns. Two gaps in the third epoch require three separate time segments.
+| TS/f13_state_space_recurrence.py | a0440a95b9c928be | Three-PC lag recurrence, peak prominence and PC1/PC2 return cells. The present calculation splits at missing ticks and at supplied epoch changes. The numeric reader omits text labels. For historical epochs, pass `epoch` in each Python row. |

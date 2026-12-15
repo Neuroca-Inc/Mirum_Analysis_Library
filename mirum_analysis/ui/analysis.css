@@ -1,0 +1,96 @@
+/* The board theme also supplies colors for the local instrument catalog. */
+.analysis {
+  width:100%; height:100%; min-width:0; min-height:0; flex:1;
+  display:grid; grid-template-columns:clamp(226px,22%,285px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr); overflow:hidden; background:var(--work);
+  font-size:13px; color:var(--ink); accent-color:var(--accent);
+}
+.analysis .an-catalog, .analysis .an-form {
+  display:flex; flex-direction:column; min-height:0; min-width:0; margin:0;
+}
+.analysis .an-catalog { background:var(--paper); border-right:1px solid var(--border) }
+.analysis .an-searchbox { display:grid; gap:7px; padding:13px; border-bottom:1px solid var(--border) }
+.analysis .an-caption, .analysis .an-heading, .analysis .an-action {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.analysis .an-count { font:12px var(--mono); color:var(--accent) }
+.analysis .an-search { position:relative }
+.analysis .an-search svg {
+  width:15px; height:15px; stroke:var(--dim); stroke-width:1.65; fill:none;
+  position:absolute; left:8px; top:50%; transform:translateY(-50%); pointer-events:none;
+}
+.analysis .an-search input { padding-left:29px; width:100% }
+.analysis .an-search input, .analysis .an-searchbox select {
+  background:var(--work); font-size:12px; width:100%;
+}
+.analysis .an-list, .analysis .an-settings {
+  flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.analysis .an-list { padding:0 7px 12px }
+.analysis .an-category {
+  font-size:10.5px; color:var(--mid); text-transform:uppercase; letter-spacing:.085em;
+  font-weight:600; margin:15px 7px 4px;
+}
+.analysis .an-choice {
+  width:100%; height:auto; min-height:29px; padding:5px 7px; font-size:12.5px;
+  justify-content:space-between; white-space:normal; text-align:left; line-height:1.35;
+}
+.analysis .an-choice svg { visibility:hidden; width:14px; height:14px }
+.analysis .an-choice[aria-current] { color:var(--accent); background:var(--hover); box-shadow:inset 2px 0 var(--accent) }
+.analysis .an-choice[aria-current] svg, .analysis .an-choice:hover svg { visibility:visible }
+.analysis .an-no-match { display:grid; gap:8px; margin:16px 6px; color:var(--dim) }
+.analysis .an-settings { padding:19px clamp(14px,2vw,30px) 24px }
+.analysis .an-settings > * { max-width:1120px }
+.analysis .an-heading { justify-content:flex-start; gap:12px; flex-wrap:wrap }
+.analysis .an-heading h1 { font-size:18px; font-weight:580 }
+.analysis .an-heading code, .analysis .an-action-info code { color:var(--accent); font:12px var(--mono) }
+.analysis .an-description { margin:4px 0 17px; color:var(--dim); font-size:13px }
+.analysis .an-inputs { display:grid; gap:10px; margin-bottom:16px }
+.analysis .an-field { min-width:0; display:grid; align-content:start; gap:4px }
+.analysis .an-label { color:var(--ink); font-size:12px; gap:4px }
+.analysis .an-necessary { color:var(--accent) }
+.analysis .an-path { display:flex; gap:7px }
+.analysis .an-path input { flex:1; font:12px var(--mono) }
+.analysis .an-recent { width:128px; font-size:12px }
+.analysis .an-instruments, .analysis .an-subhead {
+  border-top:1px solid var(--border); margin-top:17px; padding-top:11px;
+}
+.analysis .an-caption h3 { color:var(--avgw); font-size:13px; font-weight:600 }
+.analysis .an-link { color:var(--accent); font-size:12px; padding-inline:5px; height:26px }
+.analysis .an-link svg { width:14px; height:14px }
+.analysis .an-options, .analysis .an-picks {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(184px,100%),1fr));
+  column-gap:14px; margin-top:8px;
+}
+.analysis .an-options { row-gap:12px }
+.analysis .an-picks { margin:5px 0; row-gap:1px }
+.analysis .an-option, .analysis .an-flag .an-label {
+  cursor:pointer; gap:8px; font-size:12px; line-height:1.35; min-height:26px;
+}
+.analysis .an-option:hover, .analysis .an-flag .an-label:hover,
+.analysis .an-option:has(:checked), .analysis .an-flag .an-label:has(:checked) { color:var(--accent) }
+.analysis input[type=checkbox] { flex:none; cursor:pointer }
+.analysis .an-flag { align-content:center }
+.analysis .an-help { color:var(--dim); font-size:11px; line-height:1.45 }
+.analysis .an-action { padding:11px clamp(14px,2vw,30px); border-top:1px solid var(--border); background:var(--paper) }
+.analysis .an-action-info { color:var(--dim); font-size:12px }
+.analysis .an-action button { height:31px; gap:10px }
+@media(max-width:700px) {
+  .analysis {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:clamp(190px,33dvh,260px) auto;
+    overflow:auto; align-content:start;
+  }
+  .analysis .an-catalog { border:0; border-bottom:1px solid var(--border) }
+  .analysis .an-searchbox { padding:9px 12px; grid-template-columns:1.1fr 1fr }
+  .analysis .an-searchbox .an-caption { grid-column:1/-1 }
+  .analysis .an-category { margin-top:9px }
+  .analysis .an-settings { flex:auto; overflow:visible; padding:14px 12px }
+  .analysis .an-action { position:sticky; bottom:0; padding:10px 12px; z-index:1 }
+  .analysis .an-path { flex-wrap:wrap }
+  .analysis .an-path input { min-width:calc(100% - 100px) }
+  .analysis .an-recent { width:100% }
+  .analysis .an-picks { grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr)) }
+  .analysis .an-heading { gap:6px }
+  .analysis .an-action-info { font-size:11px }
+  .analysis .an-action-info code { font-size:11px }
+}

@@ -4,6 +4,7 @@ import re
 
 import numpy as np
 
+from .nexus_paths import check_identity
 from .graph_hdf import BOUNDARY, _bytes, _canonical, _descriptor, _digest, _open
 from .pulse import _count, _report, _require, _sequence, responsivity
 
@@ -18,6 +19,7 @@ def _state(path):
                  "germ checksum mismatch")
         cfg = germ["initial_configuration"]
         boundary = json.loads(_bytes(h, "boundary_json"))
+        check_identity(path.name, dict(germ, germ_sha256=germ_id), boundary)
         topology = _descriptor(h, "sparse_topology")
         neural = _descriptor(h, "neural_substrate")
         _require(isinstance(neural.get("pulse"), dict) and neural["pulse"].get("type") == "bytes",

@@ -11,7 +11,10 @@ import json
 import re
 import sys
 
+from pathlib import Path
 import numpy as np
+
+from .nexus_paths import check_identity
 
 MAX_BYTES = 256 << 20
 BOUNDARY = "PRE_INGEST_AFTER_COMPLETED_TICK"
@@ -144,6 +147,7 @@ def read_hdf(path):
                    h.attr("", "boundary") == BOUNDARY, "Unsupported Engram schema or boundary")
             boundary = json.loads(_bytes(h, "boundary_json"))
             germ = json.loads(_bytes(h, "germ_json"))
+            check_identity(Path(path).name, germ, boundary)
             fingerprint = germ.pop("germ_sha256")
             _check(fingerprint == h.attr("", "germ_sha256") == _digest(_canonical(germ)),
                    "Inconsistent Germ fingerprint")
@@ -153,7 +157,14 @@ def read_hdf(path):
                    type(boundary["sequence"]) is int and boundary["sequence"] >= 0 and
                    isinstance(boundary["branch_id"], str) and boundary["branch_id"],
                    "Invalid completed-tick boundary")
-            return {**_owner(h, "sparse_topology", ("row_ptr", "col_idx")),
+            params = _descriptor(h, 'sparse_topology').get('params', {})
+            items = dict(params.get('items', [])) if isinstance(params, dict) else {}
+            threshold = items.get('threshold')
+            limit = None
+            if items.get('structural_mode') == 'persistent' and isinstance(threshold, dict) and threshold.get('type') == 'f64':
+                limit = float.fromhex(threshold['hex'])
+                _check(np.isfinite(limit) and limit >= 0, 'Invalid active edge threshold')
+            return {"active_threshold": limit, **_owner(h, "sparse_topology", ("row_ptr", "col_idx")),
                     **_owner(h, "neural_substrate", ("W",)), "layout": "engram-v2", "backend": h.backend,
                     "territories": _adc(h),
                     "tick": completed, "next_tick": nxt, "germ_sha256": fingerprint,

@@ -16,7 +16,7 @@ from .graph_hdf import MAX_BYTES, read_hdf
 
 _FORMATS = {".h5", ".hdf5", ".npz", ".json"}
 _STATE = re.compile(r"state_(\d+)$")
-_SEQUENCE = re.compile(r"\.s(\d+)\.t(\d+)$")
+_SEQUENCE = re.compile(r"(?:\.s|_s)(\d+)(?:\.t|_t)(\d+)(?:_\d{8}T\d{6}Z)?$")
 
 
 def _paths(path):
@@ -166,6 +166,8 @@ def load_snapshot(path):
         masses, keys = _territories(d.get("territories", []))
         meta = {k: d.get(k) for k in ("layout", "backend", "tick", "next_tick", "sequence",
                                       "germ_sha256", "branch_id")}
+        if meta["layout"]=="engram-v2" and d.get("active_threshold") is not None:
+            meta["active_threshold"]=d["active_threshold"]
         meta["has_adc"] = "territories" in d
         if meta["tick"] is not None:
             meta["tick"] = _integer(meta["tick"], "tick")
@@ -272,6 +274,14 @@ def _measure(s, tables, warnings, kmin, top_k, seed):
                    largest_territory_share=float(props.max()) if total else None)
     geometry, cells = projection(s, labels, p, identity, tables, warnings, seed)
     summary.update(geometry)
+    if w is not None and "active_threshold" in s.clocks and not loops and mutual==m:
+        # Read each stored pair once. Use float64 products, matching ActiveIndex.
+        active=0
+        for i in range(n):
+            js=a.indices[a.indptr[i]:a.indptr[i+1]]
+            active+=int(np.count_nonzero(w[i]*w[js[js>i]]>s.clocks["active_threshold"]))
+        summary["field_active_pairs"]=active
+        summary["inactive_pairs"]=int(mutual//2)-active
     tables["snapshots"].append(summary)
     for rank, i in enumerate(_top(outdeg, top_k), start=1):
         tables["hubs"].append(dict(**identity, rank=rank, vertex=int(i),

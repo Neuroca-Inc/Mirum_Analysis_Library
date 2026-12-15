@@ -1,0 +1,5 @@
+# Preserve exact bytes in the source and evidence manifests.
+* -text
+*.zip binary
+*.whl binary
+*.webp binary

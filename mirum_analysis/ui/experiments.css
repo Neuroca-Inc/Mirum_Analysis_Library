@@ -1,0 +1,80 @@
+/* Experiment editor. Keep the dashboard's shared typography and plot colors. */
+.xp-studio{container-type:inline-size;flex:1;width:100%;height:100%;min-width:0;min-height:0;overflow:auto;padding:14px 16px 18px}
+.xp-toolbar,.xp-row,.xp-arm-head{display:flex;align-items:center;gap:8px}
+.xp-toolbar{flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.xp-toolbar h1{margin-right:auto}
+.xp-body{display:grid;grid-template-columns:clamp(262px,27%,320px) minmax(0,1fr);gap:14px;align-items:start}
+.xp-right,.xp-lanes,.xp-setup{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.xp-card{min-width:0;border:1px solid var(--border);border-radius:5px;background:var(--paper);padding:12px 14px}
+.xp-values,.xp-total{display:grid;gap:8px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.xp-values>.xp-field:first-child{grid-column:1/-1}
+.xp-field,.xp-caption,.xp-tick,.xp-total span{color:var(--dim);font-size:11.5px;line-height:1.45}
+.xp-field{flex-direction:column;align-items:stretch;gap:3px}
+.xp-field input,.xp-tick input,.experiment-text,.experiment-arm{color:var(--ink);background:var(--plot);font-size:13px}
+.xp-studio input[type=number]{font:12px var(--mono)}
+.xp-compare{font-size:12px;cursor:pointer}
+.xp-compare input{flex-shrink:0}
+.xp-total{margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.xp-total b{display:block;font:500 15px/1.35 var(--mono);color:var(--accent)}
+.xp-status:not(:empty),.xp-offline{margin-top:9px;border-top:1px solid var(--grid);padding-top:8px;font-size:11.5px;overflow-wrap:anywhere}
+.xp-status{color:var(--valence)}
+.xp-axis,.xp-count,.xp-ruler{font:11px var(--mono);color:var(--dim)}
+.xp-axis,.xp-subhead button{margin-left:auto}
+.xp-timeline{--name:clamp(66px,15%,144px);--count:80px;--gap:13px}
+.xp-graphic{margin-top:8px}
+.xp-lane{display:grid;align-items:center;grid-template-columns:var(--name) minmax(0,1fr) var(--count);gap:var(--gap);height:27px}
+.xp-lane-name{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xp-count{text-align:right}
+.xp-track{position:relative;height:100%;border-inline:1px solid var(--grid);background:linear-gradient(to bottom,transparent calc(50% - .5px),var(--border) calc(50% - .5px),var(--border) calc(50% + .5px),transparent calc(50% + .5px)),repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),var(--grid) calc(25% - 1px) 25%)}
+.xp-track i{position:absolute;top:50%;transform:translate(-50%,-50%);width:4px;height:13px;border-radius:1px;background:var(--b1z)}
+.xp-ruler{display:flex;justify-content:space-between;margin:4px calc(var(--count) + var(--gap)) 0 calc(var(--name) + var(--gap))}
+.xp-arm{padding:10px 12px}
+.xp-subhead{padding:2px 0 0}
+.xp-index{color:var(--b1z);font:600 13px var(--mono);text-align:center;width:18px}
+.xp-arm:first-child .xp-index,.xp-lane:first-child i{--b1z:var(--synapses)}
+.xp-arm:nth-child(3n) .xp-index,.xp-lane:nth-child(3n) i{--b1z:var(--entropy)}
+.xp-arm:nth-child(4n) .xp-index,.xp-lane:nth-child(4n) i{--b1z:var(--valence)}
+.xp-arm-head .experiment-arm{flex:1;max-width:320px;font-weight:500}
+.xp-base,.xp-switch{font-size:11.5px;color:var(--dim);margin-left:auto}
+.xp-base{color:var(--synapses);padding-inline:8px}
+.xp-delete{width:24px;padding:0;font:18px/1 Arial;color:var(--dim)}
+.xp-delete:hover{color:var(--components)}
+.xp-quiet{margin:8px 0 0 26px}
+.xp-pages{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px}
+.xp-pages select{font-size:12px;flex-shrink:1}
+.xp-pages button{font:18px/1 Arial;width:29px}
+.xp-event{margin:9px 0 0 26px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}
+.xp-tick input{width:92px}
+.experiment-text{font:inherit;width:100%;min-width:0;border:1px solid var(--border);border-radius:4px;padding:5px 7px;min-height:30px;max-height:30vh;resize:vertical}
+.experiment-text:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+@container(max-width:740px){
+  .xp-body{grid-template-columns:minmax(0,1fr)}
+  .xp-setup{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xp-setup h2,.xp-values{grid-column:1/-1}
+  .xp-values{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container(max-width:585px){
+  .xp-toolbar h1{flex-basis:100%}
+  .xp-setup{grid-template-columns:minmax(0,1fr)}
+  .xp-total{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xp-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xp-arm-head{gap:4px}
+  .xp-event{margin-left:0}
+  .xp-timeline{--gap:9px;--count:74px}
+  .xp-card{padding:10px}
+}
+@container(max-width:410px){
+  .xp-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .xp-toolbar h1,#experiment-run{grid-column:1/-1}
+  .xp-arm-head{display:grid;grid-template-columns:20px 1fr auto 24px}
+  .xp-arm-head .experiment-arm{grid-column:2/4;max-width:none}
+  .xp-arm-head .xp-delete{grid-column:4;grid-row:1}
+  .xp-base,.xp-switch{grid-column:2;justify-self:start;margin-left:0;padding-left:2px}
+  .xp-tick{flex-direction:column;align-items:start;gap:1px}
+  .xp-tick input{width:80px}
+  .xp-event textarea{min-height:47px}
+  .xp-subhead{flex-wrap:wrap;gap:4px}
+  .xp-subhead .xp-caption{order:1;flex-basis:100%}
+  .xp-timeline{--name:56px;--count:66px}
+  .xp-count,.xp-ruler,.xp-axis{font-size:10px}
+}

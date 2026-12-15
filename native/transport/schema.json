@@ -1,0 +1,202 @@
+{
+  "revision": 1,
+  "byte_order": "little",
+  "unit_defaults": {
+    "tick": "completed tick (-1 for atemporal events)",
+    "size": "bytes",
+    "end_byte": "absolute byte offset (exclusive)",
+    "begin": "record sequence x 2 (low bit set while writing)",
+    "finish": "record sequence x 2"
+  },
+  "envelope": [
+    [
+      "begin",
+      "u8"
+    ],
+    [
+      "tick",
+      "i8"
+    ],
+    [
+      "end_byte",
+      "u8"
+    ],
+    [
+      "size",
+      "u8"
+    ]
+  ],
+  "metric_type": "f8",
+  "trailer": [
+    [
+      "finish",
+      "u8"
+    ]
+  ],
+  "payload": "UTF-8 JSON, one original record, without line ending. The disk writer appends LF.",
+  "directions": {
+    "default": "tap to readers",
+    "commands": "app to tap, single consumer, no overwrite"
+  },
+  "surface_order": [
+    "heat",
+    "cold",
+    "excitation",
+    "inhibition",
+    "void_ray",
+    "memory_ray",
+    "frontier",
+    "cycle",
+    "sentinel"
+  ],
+  "streams": {
+    "telemetry": {
+      "weight": 45,
+      "capacity": 16384,
+      "metrics": {
+        "active_synapses": "synapses",
+        "complexity_cycles": "cycles",
+        "avg_weight": "W",
+        "b1_z": "z",
+        "cohesion_components": "components",
+        "sie_runtime_valence_01": "ratio",
+        "sie_v2_cached_valence_01": "ratio",
+        "sie_v2_valence_01": "ratio",
+        "sie_valence_01": "ratio",
+        "connectome_entropy": "native entropy",
+        "firing_var": "variance",
+        "sie_gate": "ratio",
+        "vt_unique": "nodes",
+        "pulse_spikes": "spikes",
+        "ute_text_count": "count",
+        "ute_in_count": "count",
+        "wall_s": "s",
+        "active_s": "s",
+        "work_phase": "work coordinate",
+        "tick_s": "s",
+        "clock_value": "selected clock",
+        "wall_time_s": "Unix s",
+        "field_elapsed_s": "s",
+        "osc_phase_rad": "rad"
+      }
+    },
+    "bus": {
+      "weight": 280,
+      "capacity": 4096,
+      "metrics": {
+        "surprise": "native",
+        "signal": "native",
+        "waiting": "walkers",
+        "live": "walkers",
+        "count": "observations"
+      },
+      "vectors": {
+        "seq": "sequence",
+        "adc": "sequence",
+        "sie": "sequence"
+      }
+    },
+    "maps": {
+      "weight": 91,
+      "capacity": 4096,
+      "metrics": {
+        "count": "changes",
+        "n": "neurons"
+      },
+      "vectors": {
+        "retention": "factor / tick"
+      }
+    },
+    "pulses": {
+      "weight": 374,
+      "capacity": 4096,
+      "metrics": {
+        "spikes": "spikes",
+        "launches": "walkers",
+        "hops": "hops",
+        "edits": "edits",
+        "tau_changes": "changes",
+        "threshold_changes": "changes"
+      }
+    },
+    "aperture": {
+      "weight": 14,
+      "capacity": 4096,
+      "metrics": {
+        "occlusion_level": "native",
+        "width": "native",
+        "level": "native",
+        "closure": "native"
+      }
+    },
+    "motor_traces": {
+      "weight": 62,
+      "capacity": 8192,
+      "metrics": {
+        "wall_time_s": "Unix s",
+        "run_elapsed_s": "s"
+      }
+    },
+    "events": {
+      "weight": 46,
+      "capacity": 4096,
+      "metrics": {
+        "wall_time_s": "Unix s",
+        "run_elapsed_s": "s"
+      }
+    },
+    "chat": {
+      "weight": 18,
+      "capacity": 2048,
+      "metrics": {
+        "accepted": "units",
+        "rejected": "units"
+      }
+    },
+    "motor": {
+      "weight": 10,
+      "capacity": 2048,
+      "metrics": {
+        "releases": "releases",
+        "keystrokes": "keystrokes",
+        "feedback": "events",
+        "corrections": "corrections"
+      }
+    },
+    "ute": {
+      "weight": 10,
+      "capacity": 2048,
+      "metrics": {
+        "offered": "units",
+        "accepted": "units",
+        "rejected": "units",
+        "polled": "units",
+        "applied": "units",
+        "suppressed": "units",
+        "pending": "units",
+        "external_accepted": "units",
+        "external_applied": "units"
+      }
+    },
+    "ute_input_stream": {
+      "weight": 8,
+      "capacity": 1024,
+      "metrics": {}
+    },
+    "utd_events": {
+      "weight": 8,
+      "capacity": 1024,
+      "metrics": {}
+    },
+    "keyboard_output_events": {
+      "weight": 8,
+      "capacity": 1024,
+      "metrics": {}
+    },
+    "commands": {
+      "weight": 26,
+      "capacity": 64,
+      "metrics": {}
+    }
+  }
+}

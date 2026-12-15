@@ -1,0 +1,13 @@
+ARCHIVAL AUDIT TESTS (2026-10-08)
+
+PASS: Original package ZIP CRC, 59/59 provenance SHA-256/size checks.
+PASS: 24/30, 9/30, 14/30 six-channel Granger relations recomputed from archived p-value matrices.
+PASS: Stationary Markov entropy and effective-state values recomputed from archived stationary probabilities.
+PASS: 13 figures reproduced pixel-identically after assembling missing expected tables ZIP from supplied data.
+PASS: Five of six regenerated CSV tables byte-identical; sixth differs only by display rounding of 0.4666666666666667.
+PASS: Pure-standard-library auditor compiles and runs against original archive.
+PASS: Mutated-archive negative control detected, returned nonzero.
+DETECTED: 31 repeated tick IDs; 23 exogenous timestamp reversals; 5795 nonbinary has_text rows.
+NOT TESTED: Independent regression fitting, original Markov transition-rate construction, accepted modern Mirum runtime or native motor-learning behavior.
+
+All interventions remain proposed; no organism state was changed.

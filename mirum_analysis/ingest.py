@@ -12,6 +12,7 @@ from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from . import nexus_paths as paths_io
 
 CLOCKS = ('tick', 't', 'endo_tick', 'tick_idx')
 NAMES = ('events.jsonl', 'ticks.csv', 'tick_table_full.csv', 'tick_table_1k.csv',
@@ -81,14 +82,14 @@ def locate(path):
     p = Path(path).expanduser().resolve(strict=True)
     if p.is_file():
         return [p]
-    direct = [p/(n+s) for n in NAMES for s in COMPRESSIONS if (p/(n+s)).is_file()]
+    direct = paths_io.matches(p, (n+s for n in NAMES for s in COMPRESSIONS))
     sessions = sorted(q for q in p.glob('session-*') if q.is_dir())
     if sessions:
         if direct:
             raise ValueError('Directory mixes session and root tick inputs. Select one recording.')
         files = []
         for q in sessions:
-            found = [q/('events.jsonl'+s) for s in COMPRESSIONS if (q/('events.jsonl'+s)).is_file()]
+            found = paths_io.streams(q, 'events')
             if len(found) != 1:
                 raise ValueError(f'{q.name} needs exactly one events.jsonl stream')
             files.extend(found)
@@ -147,7 +148,7 @@ def _open(p, member):
         return
     with zipfile.ZipFile(p) as z:
         if not member:
-            choices = [i.filename for i in z.infolist() if Path(i.filename).name in
+            choices = [i.filename for i in z.infolist() if paths_io.logical(Path(i.filename).name) in
                        {n+s for n in NAMES for s in ('','.gz')}]
             if len(choices) != 1:
                 raise ValueError(f'{len(choices)} recognized tick members. Specify --member with an exact internal path.')
@@ -160,6 +161,48 @@ def _open(p, member):
                 yield f, member
 
 
+_NEXUS_CLOCKS = ('wall_s', 'active_s', 'tick_s', 'work_phase', 'clock_value',
+                 'update_s', 'work_sum_edges', 'work_count', 'work_ratio', 'field_elapsed_s', 'osc_phase_rad')
+
+
+def _ticks(f, name, source, join_clocks, inputs):
+    """Zip the flat session's independent clocks without buffering another history.
+
+    The explicit journal path always reads just that journal. A recording
+    directory adds the companion's candidate clocks with strict tick equality.
+    """
+    ticks = _records(f, name)
+    if not join_clocks or not paths_io.PREFIXED.fullmatch(source.name):
+        yield from ticks
+        return
+    clocks = paths_io.streams(source.parent, 'telemetry')
+    if not clocks:
+        yield from ticks
+        return
+    if len(clocks) != 1:
+        raise ValueError('Ambiguous Nexus telemetry streams')
+    inputs.extend(clocks)
+    with stream(clocks[0]) as c:
+        samples = _records(c, clocks[0].name)
+        for line, row in ticks:
+            sample = next(samples, None)
+            if sample is None or sample[1].get('tick') != row.get('tick'):
+                raise ValueError(f'{name} line {line} does not align with Nexus telemetry')
+            data = sample[1]
+            if data.get('next_tick') != row['tick']+1:
+                raise ValueError('Nexus telemetry boundary disagrees with event tick')
+            for key in _NEXUS_CLOCKS:
+                if key not in data:
+                    continue
+                value = numeric(data[key])
+                if value is None or (key in row and numeric(row[key]) != value):
+                    raise ValueError(f'Invalid or conflicting Nexus {key} at tick {row["tick"]}')
+                row[key] = value
+            yield line, row
+        if next(samples, None) is not None:
+            raise ValueError('Extra Nexus telemetry after last event tick')
+
+
 def load(path, *, arm=None, member=None, start=None, stop=None, clock=None, max_rows=250000):
     """Use [start,stop). Refuse ambiguous clocks, overwritten ticks and mixed arms."""
     sources = locate(path)
@@ -167,11 +210,11 @@ def load(path, *, arm=None, member=None, start=None, stop=None, clock=None, max_
     parents = {}
     for source in sources:
         rotations=[]
-        if Path(path).is_dir() and source.name.startswith('events.jsonl'):
+        if Path(path).is_dir() and paths_io.logical(source.name).startswith('events.jsonl'):
             for d in sorted((source.parent/'archived').glob('*')):
                 if not d.is_dir():
                     continue
-                files=[d/('events.jsonl'+s) for s in COMPRESSIONS if (d/('events.jsonl'+s)).is_file()]
+                files=paths_io.streams(d, 'events')
                 if len(files)>1:
                     raise ValueError('Conflicting tick rotations')
                 rotations.extend(files)
@@ -188,8 +231,8 @@ def load(path, *, arm=None, member=None, start=None, stop=None, clock=None, max_
     for p in paths:
         inputs.append(p)
         directory = parents[p].parent
-        native = p.name.startswith('events.jsonl')
-        signature = directory/'runtime_identity.json'
+        native = paths_io.logical(p.name).startswith('events.jsonl')
+        signature = paths_io.companion(parents[p], 'runtime_identity.json')
         if native and signature.is_file():
             ident = json.loads(signature.read_text(), object_pairs_hook=unique)
             inputs.append(signature)
@@ -200,7 +243,7 @@ def load(path, *, arm=None, member=None, start=None, stop=None, clock=None, max_
         count = 0
         run_id = None
         with _open(p,member) as (f,name):
-            for line,obj in _records(f,name):
+            for line,obj in _ticks(f, name, p, native and Path(path).is_dir(), inputs):
                 tag = str(obj.get('arm',''))
                 if 'arm' in obj:
                     arms.add(tag)
@@ -249,7 +292,7 @@ def load(path, *, arm=None, member=None, start=None, stop=None, clock=None, max_
                 rows.append(row)
         if not count:
             raise ValueError(f'No tick records selected in {p.name}. Check arm or choose events/pulse.')
-        end = directory/'end.json'
+        end = paths_io.companion(parents[p], 'end.json')
         if native and end.is_file() and p==parents[p] and (Path(path).is_dir() or not (directory/'archived').exists()):
             info = json.loads(end.read_text(),object_pairs_hook=unique)
             inputs.append(end)

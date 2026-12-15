@@ -4,12 +4,11 @@ Use this instrument to ask how a saved topology distributes connections, how the
 
 ## Run
 
-Point the command at a single file or one series, and give each report a fresh output directory. Replace the example locations with the paths to the extracted archives.
+Point the command at a single snapshot or one series. Give each measurement a fresh output directory outside the package and the input recording.
 
 ```sh
-python -m mirum_analysis run /data/Mirum/verification/reference/engrams --only graph -o rc-graphs
-python -m mirum_analysis run /data/Analysis_Tools/vdm_data_analysis/Aura_VDM/Aura_run_20260222_083552 --only graph -o aura-graphs
-python -m mirum_analysis run /data/Analysis_Tools/Mirum_Walker_Bus_20261213/snapshots --only graph -o walker-graphs
+python -m mirum_analysis run "$RUN/engrams" --only graph -o "$OUT/engrams"
+python -m mirum_analysis run "$SNAPSHOT" --only graph -o "$OUT/snapshot"
 ```
 
 The Python API exposes the CSR and the node field for further work. Use the common dispatcher for an input manifest and saved report.
@@ -17,7 +16,7 @@ The Python API exposes the CSR and the node field for further work. Use the comm
 ```python
 from mirum_analysis import graph
 
-snapshot = graph.load_snapshot("state_17160.h5")
+snapshot = graph.load_snapshot("state_100.h5")
 out_degree = snapshot.adjacency.indptr[1:] - snapshot.adjacency.indptr[:-1]
 result = graph.analyze("snapshots", seed=0, kmin=5, top_k=20)
 for row in result["tables"]["snapshots"]:
@@ -41,7 +40,7 @@ Pointers start at zero, are nondecreasing and end at the column count. Each row 
 {"N":3,"tick":40,"row_ptr":[0,2,3,4],"col_idx":[1,2,0,0],"W":[0.68,0.54,0.60],"territories":[{"id":1,"mass":6},{"id":5,"mass":4}]}
 ```
 
-HDF5 uses h5py when installed. A read-only Linux 64-bit adapter also supports system libhdf5 1.10, 1.12 and 1.14. The reference replay used 1.14.5. Both readers check local links, storage and built-in filter IDs. Use trusted, completed files. The HDF5 path parses binary data through the installed native library. For Engram v2 the projection checks Germ identity, boundary clocks, three owner descriptor digests and the physical array hashes for CSR and W. A runtime restore requires all owners and the original restore procedure.
+HDF5 uses h5py when installed. A read-only Linux 64-bit adapter also supports system libhdf5 1.10, 1.12 and 1.14. Both readers check local links, storage and built-in filter IDs. Use trusted, completed files. The HDF5 path parses binary data through the installed native library. For Engram v2 the projection checks Germ identity, boundary clocks, three owner descriptor digests and the physical array hashes for CSR and W. A runtime restore requires all owners and the original restore procedure.
 
 ## Read the report
 
@@ -66,24 +65,7 @@ Tables appear under `tables/graph/`. An unavailable measurement is blank. An abs
 
 The working set holds two adjacent sparse graphs plus bounded spectral work and report tables. The reader caps input at four million vertices and 32 million arcs per graph, 256 MiB per binary dataset and 32 MiB per JSON file. Each walk allows at most 256 iterations, reduced to max(4, floor(64,000,000 / (N + arcs))) on larger inputs. The pipeline never constructs a dense vertex-by-vertex distance matrix.
 
-## Reproduce the reference checks
+## Controls
 
-From the project root with the two source directories available, run the following command.
-
-```sh
-MIRUM_GRAPH_RC=/data/Mirum/verification/reference/engrams \
-MIRUM_GRAPH_AURA=/data/Analysis_Tools/vdm_data_analysis/Aura_VDM \
-python -m unittest discover -s tests -p 'test_graph.py' -v
-```
-
-Six self-contained controls cover sparse validation, empty support, absent clocks, numeric ordering, changed territory sets, a path with a known spectrum, an isolate and checksum failure. Supplying the two paths adds the two source comparisons.
-
-| Recorded input | Executed check |
-|---|---|
-| Mirum v0.6.0-rc.1, `verification/reference/engrams` | The ten Engram hashes matched `engram_custody.sqlite3`. All ten completed ticks, next ticks, node counts, active counts, directed arc counts and mean degrees matched `structural_history`. Largest absolute Gini difference was 5.56 × 10⁻¹⁷ or less. |
-| Aura, `Aura_run_20260222_083552` | All five ordinary degree Ginis and four interval edge Jaccards and ADC stabilities matched the supplied CSV values. Largest absolute differences were below 10⁻¹⁴ for stationary Gini, 2 × 10⁻⁹ for W drift after float64 accumulation, and 7 × 10⁻⁶ for the three reported nontrivial eigenvalues. |
-| `Mirum_Walker_Bus_20261213/snapshots` | Both detached topologies have 3,000 vertices. The first has 62,814 arcs, the seed9127 graph 62,894. Both are fully reciprocal and weakly connected. The absent clocks correctly suppress temporal comparisons. |
-
-At completed tick 99 the rc.1 checkpoint had 999 active vertices and two weak components including the isolate. The runtime stored a component lower bound of one. At tick 999 all 1,000 vertices participated in a single component. The initial and final directed arc counts were 21,040 and 15,268. For ticks 899 → 999, the top-20 hub Jaccard was 0.25, arc Jaccard 0.02198645 and ADC Hellinger distance 0.02138051.
 
 The implementation draws on `tools/data_analysis/02_snapshot_connectome/01_compute_snapshot_metrics.py`, `02_h5_structural.py`, `run_connectome_geometry_projectionmap_analysis.py`, the original Aura `tables/connectome_geom_tables` and `tables/h5_engram_analysis` references, and the rc.1 `vdm_rt/engram` container and owner exports. The legacy node correspondence script constructs a dense cross-snapshot assignment cost. This path deliberately retains recorded IDs, checks the clocks and exposes their overlap. It leaves reindexing as a separate hypothesis.

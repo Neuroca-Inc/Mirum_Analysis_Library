@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mirum-analysis"
-version = "1.0.0"
-description = "Read-only instruments for Mirum and VDM observations"
+version = "2.0.0"
+authors = [{name = "Justin K. Lietz"}]
+description = "Mirum / VDM analysis instruments and local run dashboard"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
@@ -14,12 +15,20 @@ dependencies = ["numpy>=1.26", "scipy>=1.11"]
 hdf5 = ["h5py>=3.10"]
 zstd = ["zstandard>=0.22"]
 legacy = ["pandas>=2", "matplotlib>=3.7", "scikit-learn>=1.3", "statsmodels>=0.14", "h5py>=3.10", "zstandard>=0.22"]
+cognitive = ["pandas>=2", "statsmodels>=0.14"]
+historical = ["pandas>=2", "h5py>=3.10", "statsmodels>=0.14", "scikit-learn>=1.3", "matplotlib>=3.8", "networkx>=3", "plotly>=5", "sympy>=1.12", "pillow>=10"]
+historical-web = ["dash>=2", "dash-bootstrap-components>=1"]
+adapters = ["pandas>=2"]
+
+studio = ["pandas>=2", "h5py>=3.10", "statsmodels>=0.14", "zstandard>=0.22"]
 
 [project.scripts]
+mirum-studio = "mirum_analysis.studio:main"
 mirum-analysis = "mirum_analysis.__main__:main"
 
 [tool.setuptools]
 packages = ["mirum_analysis"]
+include-package-data = false
 
 [tool.setuptools.package-data]
-mirum_analysis = ["resources/*.csv", "resources/*.json", "resources/*.zip"]
+mirum_analysis = ["resources/*.csv", "resources/*.json", "resources/*.zip", "ui/style.css", "ui/data.js", "ui/plots.js", "ui/board.js", "ui/plotly.min.js", "ui/dashboard_template.html", "ui/studio.html", "ui/studio.js", "ui/studio.css", "ui/analysis.js", "ui/analysis.css", "ui/experiments.js", "ui/experiments.css", "ui/source-tools.html", "ui/source-tools.js", "source_tools/**/*", "source_tools/Cognitive_Runtime_Papers/Historical/Predictive_Feature_Architectures_Lietz.zip.contents/Predictive_Feature_Architectures_Lietz/lean4/review-ready-lean-template.zip.contents/review-ready-lean-template/.devcontainer/postCreate.sh"]

@@ -4,12 +4,10 @@ Use **flow** to ask whether a measurement adds predictive information about anot
 
 ## Start with a question
 
-For example, does the recorded VDM reward scalar help predict next-tick coverage beyond coverage's own last value? Use one run and name the actual columns. In a source checkout, the following command works with the original ZIP and writes to a fresh output directory.
+Does the recorded reward scalar help predict next-tick coverage beyond the previous coverage value? Use one run and name the actual columns. Direct the output to a fresh location outside the recording and the package.
 
 ```sh
-python -m mirum_analysis run Mirum_Analysis_Tools-20261213-185642.zip \
-  --member Analysis_Tools/vdm_data_analysis/bundles/vdm_leadtime_macrogoal_te_v1/inputs/tick_table_1k.csv.gz \
-  --only flow --signals sie_v2_reward_mean,vt_coverage -o reward_coverage
+python -m mirum_analysis run "$TICKS" --only flow --signals sie_v2_reward_mean,vt_coverage -o "$OUT/reward-coverage"
 ```
 
 For current Mirum, use a single telemetry stream or one experimental arm. Examine the producer definitions before treating a channel as comparable to a historical measure. The Python entry point supports separate choices of lags, cadence, bins, channels and null budget.
@@ -18,7 +16,7 @@ For current Mirum, use a single telemetry stream or one experimental arm. Examin
 from mirum_analysis.ingest import read_ticks
 from mirum_analysis.flow import analyze
 
-rows = read_ticks("ticks.csv", arm="original")
+rows = read_ticks("ticks.csv")
 result = analyze(rows, columns=["sie_gate", "vt_entropy", "vt_coverage"],
                  sample_step=1, lags=(1, 2, 4, 8), null_draws=499, seed=7)
 for pair in result["tables"]["flow_pairs"]:
@@ -70,38 +68,6 @@ $$
 
 To derive the middle expression, sum the entropies of each leave-one-out set and subtract $p-1$ copies of the joint entropy for $p$ variables. The Gaussian constants cancel. Each minor determinant equals $\det R\,(R^{-1})_{ii}$. One joint log determinant survives. For two variables both dependence measures equal mutual information and O vanishes. The tests check this identity and an independent marginal-determinant computation. Windows with missing values, gaps, constant channels, or a minimum-to-maximum eigenvalue ratio at or below 10⁻¹² are excluded with a reason. This diagnostic describes linear Gaussian dependence, including the sign of the redundancy–synergy balance under that approximation. Results depend on channels, timescale and sample support.
 
-## Replay the original studies
+## Measurement checks
 
-```sh
-python -m mirum_analysis.flow_replay Mirum_Analysis_Tools-20261213-185642.zip
-python -m unittest discover -s tests -p test_flow.py -v
-```
-
-The replay reads four SHA-256-pinned members directly in memory. It never imports archived scripts or modifies original evidence. The original archive SHA-256 is `626955c48723fd7f0807f874b8af8749c875fb1641d1c4d0c51fd5ba163cc395`.
-
-**VDM macrostate result.** All 264 published directed lag rows from the 68,403-tick input matched. The largest discrepancy was below 3 × 10⁻¹⁶ bits, with identical triple counts. For example, reward to coverage in state 0 at historical lag 0 returned 0.140055997978628 bits on 40,298 triples. Use `transfer_entropy(x, y, lag=1, bins=8, state=macrostate, level=0)` to reproduce that alignment. The historical lag is the additional lookback before the target's previous tick. Add one to express it as the source-to-target distance used here. The helper requires complete, equally spaced arrays and matches the three endpoint states, exactly as the archived estimator did. It does not assign state labels.
-
-**Aura correction.** Re-evaluating the older formula reproduced all 766 archived O-information values within 4 × 10⁻¹² nats. The historical DTC sum used `log(det(minor)/det(covariance))` for every dimension, omitting the surviving joint determinant above. On ticks 9343–9492, multiplying only the complexity measurement by 1,000 changed historical O from −26.238869 to −19.331114 nats. With the same covariance ridge and natural logs, restoring the missing term alone gave +1.469097 nats on the original scale. The new correlation-based estimate gave +2.698953 bits on both scales.
-
-Of 766 windows at the historical 150-row width and stride 10, 30 crossed tick gaps and 234 additional windows had constant or singular channels. The following comparison uses the same **502 eligible windows** and the original nine Aura measurements.
-
-| Computation | Positive O | Negative O |
-| --- | ---: | ---: |
-| Archived formula and ridge | 0 | 502 |
-| Restore joint determinant, keep historical ridge | 385 | 117 |
-| Restore joint determinant, remove unit-dependent ridge and use correlations | 334 | 168 |
-
-An independent check from the explicit principal minors matched all 502 signs. Its largest numerical discrepancy was below 5 × 10⁻¹² bits. The nearest estimate to zero was 0.002668 bits in magnitude.
-
-**Coverage sensitivity.** Each of the 234 additional exclusions had a constant `log_text_words` column. Keeping the same eight other channels across every window gave 317 positive and 419 negative estimates on all 736 contiguous intervals. Of the 234 newly measurable windows, 232 were negative. On the 502 shared windows, 19 estimates changed sign under the panel change. The nine-channel result therefore selects periods in which this text statistic varied. The eight-channel result describes a different joint distribution and is reported separately.
-
-The archived inference of negative O throughout this series depends on a measurement artifact. Window counts describe overlapping intervals. They cannot support a population significance test as independent samples. Use the replay's exact input panel and exclusion rules for this comparison.
-
-### Instrument provenance
-
-All paths below are relative to `Analysis_Tools/` in the original ZIP.
-
-- `vdm_data_analysis/bundles/vdm_leadtime_macrogoal_te_v1/scripts/run_leadtime_macro_te.py` provides the quantile, endpoint and conditional-frequency definitions. The replay uses its `inputs/tick_table_1k.csv.gz` and `tables/macrostate_te_lag_sweep_key_pairs.csv`.
-- `vdm_data_analysis/bundles/vdm_high_impact_scalar_analysis_v1/scripts/run_all.py` uses the same one-step quantity. Its larger lag changes the conditioning lag too. The new sweep holds target history at one sample.
-- `Mirum_Cognition_Analytics/Mirum_Cognitive_Runtime_Paper_Reuse_v0.1/mirum_regime_observer.py` motivates the circular-shift alignment control. `Mirum_Cognition_Analytics/Mirum_Cognitive_Dashboard/dashboard_engine.py` supplies the pairwise lag-five comparison. `Mirum_Cognition_Analytics/Mirum_Causal_Research_Bridge_v0.1/RESEARCH_INSTRUMENT_REUSE.md` identifies duplicate clocks in the historical unified table. Those rows need upstream resolution.
-- `tools/data_analysis/04_higher_order_info/f7_infoflow_higherorder_landscape.py` consumes Aura O, TC, DTC and incremental prediction tables. `vdm_data_analysis/Aura_VDM/aura_analysis_bundle/scripts/run_consciousness_suite_aura.py` contains the original `gaussian_mi_matrix`. Replay uses `data/timeseries/timeseries_core_renamed_Aura.csv` and `tables/window_TC_DTC_O.csv` from that Aura bundle.
+An independent principal-minor computation, changes of units, duplicates, constant signals and controlled delays exercise the estimator. Compare panels at identical eligible ticks before attributing a change to the choice of channels. Overlapping windows share samples and a window count alone gives no independent-sample significance test.

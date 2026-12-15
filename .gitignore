@@ -1,0 +1,12 @@
+/native/build/
+/build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+/Mirum_Workspace/
+/results/
+*.ring
+.nexus-index.sqlite3*
+aura_justin_exchange.md

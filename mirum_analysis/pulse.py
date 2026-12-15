@@ -2,10 +2,12 @@
 from collections import Counter, deque
 import csv
 import gzip
+import io
 import hashlib
 import json
 import math
 from pathlib import Path
+from . import nexus_paths as paths_io
 
 import numpy as np
 
@@ -73,7 +75,7 @@ def _segments(folder):
     for d in [*sorted((folder / "archived").glob("*")), folder]:
         if not d.is_dir():
             continue
-        options = [d / name for name in NAMES if (d / name).is_file()]
+        options = paths_io.matches(d, NAMES)
         _require(len(options) <= 1, f"ambiguous pulse log in {d}")
         parts.extend(options)
     return parts
@@ -87,7 +89,7 @@ def _read(path):
             import zstandard
         except ImportError as exc:
             raise ValueError("Install zstandard to read .zst pulses") from exc
-        return zstandard.open(path, "rb")
+        return io.BufferedReader(zstandard.open(path, "rb"))
     return path.open("rb")
 
 
@@ -103,7 +105,7 @@ def _groups(path, files):
         parts = _segments(d) if children else direct
         _require(parts, f"no pulse stream in {d}")
         summary = None
-        end = d / "end.json"
+        end = paths_io.one(d, "end.json")
         if end.is_file():
             summary = json.loads(end.read_bytes())
             files.append(end)
@@ -126,7 +128,7 @@ def _observations(r, native):
             yield wid % WIDTH, seq, wid, prev, born, h, origin, src, node, flux
 
 
-def _records(path, files, digest, sessions):
+def _records(path, files, digest, sessions, *, allow_minimal=False):
     next_firing = None
     for parts, end in _groups(path, files):
         first = None
@@ -153,9 +155,12 @@ def _records(path, files, digest, sessions):
                 _require(end["total_firings"] == next_firing, "session firing count mismatch")
             _require((first, tick + 1) == (end["start"], end["next_tick"]),
                      "session tick boundary disagrees with end.json")
-            _require(end["active"] == row["live"] and end["queued"] == row["waiting"]
-                     and row["seq"] == end["seq"] == end["adc"] == end["sie"],
-                     "session state disagrees with end.json")
+            state_keys = {"active", "queued", "seq", "adc", "sie"}
+            if not allow_minimal or state_keys.intersection(end):
+                _require(state_keys.issubset(end) and end["active"] == row["live"]
+                         and end["queued"] == row["waiting"]
+                         and row["seq"] == end["seq"] == end["adc"] == end["sie"],
+                         "session state disagrees with end.json")
         sessions.append(dict(start_tick=first, end_tick=tick, updates=tick + 1 - first,
                              segments=len(parts)))
 

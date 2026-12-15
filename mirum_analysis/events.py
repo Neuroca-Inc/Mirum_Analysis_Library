@@ -12,6 +12,7 @@ import zipfile
 from collections import Counter, defaultdict
 from contextlib import ExitStack
 from pathlib import Path
+from . import nexus_paths as paths_io
 
 from .ingest import unique
 
@@ -61,12 +62,12 @@ def _order(name):
 def _run_files(directory):
     logs = [p for p in directory.iterdir() if p.is_file()]
     legacy = [p for p in logs if _UTD.fullmatch(p.name) or p.name == "utd_events.zip"]
-    motor = [p for p in logs if _MOTOR.fullmatch(p.name)]
+    motor = [p for p in logs if _MOTOR.fullmatch(paths_io.logical(p.name))]
     segments = sorted((directory / "archived").glob("*")) if (directory / "archived").is_dir() else []
     earlier = []
     for seg in segments:
         if seg.is_dir() and _ROTATION.fullmatch(seg.name):
-            found = [p for p in seg.iterdir() if _MOTOR.fullmatch(p.name) and p.is_file()]
+            found = [p for p in seg.iterdir() if _MOTOR.fullmatch(paths_io.logical(p.name)) and p.is_file()]
             if len(found) > 1:
                 raise ValueError("Multiple copies of one motor segment")
             earlier.extend(found)
@@ -95,7 +96,7 @@ def _groups(path):
     if root and sessions:
         raise ValueError("Both parent and session logs found, choose one")
     if root:
-        if _MOTOR.fullmatch(root[0].name) and (path / "end.json").is_file():
+        if _MOTOR.fullmatch(paths_io.logical(root[0].name)) and paths_io.one(path, "end.json").is_file():
             sessions=[path]
         else:
             return [(root, None)], []
@@ -105,11 +106,11 @@ def _groups(path):
     signature = previous = None
     for session in sessions:
         logs = _run_files(session)
-        if not logs or not _MOTOR.fullmatch(logs[0].name):
+        if not logs or not _MOTOR.fullmatch(paths_io.logical(logs[0].name)):
             raise ValueError("Each session must have a motor stream")
         span = None
-        if len(sessions) > 1 or (session / "end.json").is_file():
-            end = session / "end.json"
+        if len(sessions) > 1 or paths_io.one(session, "end.json").is_file():
+            end = paths_io.one(session, "end.json")
             if not end.is_file():
                 raise ValueError("Multiple sessions require end.json in each session")
             rec = json.loads(end.read_text(encoding="utf8"), object_pairs_hook=unique)
@@ -117,7 +118,8 @@ def _groups(path):
                 raise ValueError("Malformed session metadata")
             sig = rec.get("runtime", {}).get("runtime_sha256")
             start, stop = _integer(rec.get("start")), _integer(rec.get("next_tick"))
-            if (not sig or stop <= start or
+            paused = (stop == start and len(sessions) == 1 and paths_io.PREFIXED.fullmatch(end.name))
+            if (not sig or stop < start or (stop == start and not paused) or
                     (previous is not None and (start != previous or sig != signature))):
                 raise ValueError("Session clocks or runtime identities do not match")
             previous, signature = stop, sig
@@ -166,8 +168,8 @@ def _records(path):
         return
     with zipfile.ZipFile(path) as archive:
         members = [m for m in archive.infolist() if not m.is_dir() and
-                   (_MOTOR.fullmatch(Path(m.filename).name) or _UTD.fullmatch(Path(m.filename).name))]
-        if (not members or len({bool(_MOTOR.fullmatch(Path(m.filename).name)) for m in members}) != 1 or
+                   (_MOTOR.fullmatch(paths_io.logical(Path(m.filename).name)) or _UTD.fullmatch(Path(m.filename).name))]
+        if (not members or len({bool(_MOTOR.fullmatch(paths_io.logical(Path(m.filename).name))) for m in members}) != 1 or
                 len({Path(m.filename).parent for m in members}) != 1 or
                 len({_order(m.filename) for m in members}) != len(members)):
             raise ValueError("ZIP must contain one unambiguous event stream")
@@ -188,7 +190,7 @@ def _id(s):
 def _origin(s):
     s = str(s or "").strip().lower()
     known = {"somatosensory", "reafference", "self_consequence", "afferent", "external",
-             "operator", "keyboard", "user", "environment"}
+             "operator", "keyboard", "user", "environment", "terminal_session"}
     return s if s in known else ("other" if s else "unspecified")
 
 
@@ -207,6 +209,14 @@ class _Motor:
 
     def add(self, row):
         k = str(row["trace_kind"])
+        # Stopping before the first update leaves the pre-ingest boundary
+        # at 0. The native close marker's last completed update is -1.
+        if (k == "run_completed" and row.get("tick") == row.get("endo_tick") == -1
+                and row.get("next_endo_tick") == row.get("completed_updates") == 0):
+            if self.first is not None:
+                raise ValueError("Birth stop after a completed tick")
+            self.kinds[k] += 1
+            return
         if row.get("tick") is not None and row.get("endo_tick") is not None:
             if _integer(row["tick"]) != _integer(row["endo_tick"]):
                 raise ValueError("Conflicting motor tick coordinates")

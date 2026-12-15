@@ -110,10 +110,42 @@ def clock(rec):
             a,b=np.asarray(pair).T
             if np.ptp(a) and np.ptp(b):
                 c.append(dict(signal=k,n=len(a),pearson=float(np.corrcoef(a,b)[0,1])))
-    return packet(dict(intervals=len(intervals),**excluded,**{'seconds_'+k:v for k,v in
-                  stats([i['seconds'] for i in intervals]).items()}),
-                  dict(intervals=intervals,associations=c),
-                  ['No usable adjacent wall-clock intervals.'] if not intervals else [])
+    metrics = dict(intervals=len(intervals), **excluded, **{'seconds_'+k:v for k,v in
+                   stats([i['seconds'] for i in intervals]).items()})
+    tables = dict(intervals=intervals, associations=c)
+    warnings = ['No usable adjacent wall-clock intervals.'] if not intervals else []
+    # Keep raw wall time, active runtime, native work phase and the selected
+    # coordinate separate. An interval needs two consecutive observations.
+    keys = ('wall_s', 'active_s', 'work_phase', 'tick_s', 'clock_value')
+    if any(all(k in r for k in keys) for r in rows):
+        samples = []
+        for i, r in enumerate(rows):
+            if not all(k in r for k in keys):
+                continue
+            sample = {k: r[k] for k in ('tick', *keys)}
+            if 'update_s' in r:
+                sample['update_s'] = r['update_s']
+            a = rows[i-1] if i else None
+            if (a and r['tick'] not in boundaries and r['tick'] == a['tick']+1
+                    and all(k in a for k in keys)):
+                for key in ('wall_s', 'active_s', 'work_phase', 'clock_value'):
+                    sample['delta_'+key] = r[key]-a[key]
+                sample['wall_minus_active_s'] = sample['delta_wall_s']-sample['delta_active_s']
+            samples.append(sample)
+        metrics.update(clock_samples=len(samples),
+                       clock_gaps=len(rows)-len(samples),
+                       observed_tick_s=sum(x['tick_s'] for x in samples),
+                       mean_tick_ms=1000*sum(x['tick_s'] for x in samples)/len(samples),
+                       wall_minus_active_s=sum(x.get('wall_minus_active_s', 0.) for x in samples))
+        if all('update_s' in x for x in samples):
+            metrics['mean_update_ms'] = 1000*sum(x['update_s'] for x in samples)/len(samples)
+        tables['clock_samples'] = samples
+        if metrics['clock_gaps']:
+            warnings.append('Some ticks lack a complete set of candidate clocks.')
+        if any(x['tick_s'] < 0 or any(x.get('delta_'+k, 0.) < 0 for k in
+                                      ('active_s','wall_s','work_phase')) for x in samples):
+            warnings.append('Observed a negative clock increment. Inspect the raw candidate clock samples.')
+    return packet(metrics,tables,warnings)
 
 
 def exposure(r):

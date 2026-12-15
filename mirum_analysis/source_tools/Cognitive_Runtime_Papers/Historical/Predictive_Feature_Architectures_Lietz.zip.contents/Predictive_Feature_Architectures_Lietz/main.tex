@@ -1,0 +1,506 @@
+% =========================================================
+% Formal Paper Template — stripped scaffold
+% ArXiv-style preprint (VDM-aligned)
+% =========================================================
+\documentclass{article}
+
+% ---- arXiv preprint look ----
+\usepackage{arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---- math, figures, tables ----
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{detect-all, output-exponent-marker = \mathrm{e}, group-minimum-digits = 4}
+\usepackage{microtype}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{placeins} % keep floats before references
+
+% ---- refs & links (template uses natbib) ----
+\usepackage{natbib}
+% hyperref is sometimes loaded implicitly (e.g., by doi); avoid option clashes:
+\PassOptionsToPackage{hidelinks}{hyperref}
+\usepackage{hyperref}
+\usepackage{doi}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+% Prevent widows/orphans
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+% ---- OPTIONAL: line numbers (comment out if not needed) ----
+% \usepackage[modulo]{lineno}
+
+% ---- Theorem-like environments ----
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---- Minimal gate + claim helpers ----
+\newenvironment{vdmgate}[2]{%
+  \paragraph{Gate: #1}\emph{Threshold: #2.}%
+  \par\noindent}{\medskip}
+
+\newenvironment{vdmclaim}[2]{%
+  \paragraph{Claim: #1}\emph{Decisive metric: #2.}%
+  \par\noindent}{\medskip}
+
+\newcommand{\provenance}[3]{\textbf{Commit:} \texttt{#1}\quad
+  \textbf{Seed(s):} \texttt{#2}\quad
+  \textbf{Artifacts:} \texttt{#3}}
+
+% ---- ORCID icon macro (optional) ----
+\newcommand{\orcidicon}[1]{%
+  \href{https://orcid.org/#1}{\includegraphics[height=1.6ex]{orcid.pdf}}%
+}
+
+% ---- Convenience macros ----
+\newcommand{\VDM}{\textsc{VDM}\xspace}
+\newcommand{\CF}{\textsc{CF}\xspace}
+\newcommand{\CFN}{\textsc{CFN}\xspace}
+\newcommand{\Inv}{\mathcal{Inv}}
+
+% ---- Metadata ----
+\title{Short Title:\\
+Title Extension}
+
+\author{Justin K.\ Lietz~\orcidicon{0009-0008-9028-1366}\\
+\href{https://www.neuroca.ai}{Neuroca, Inc.}\\
+\texttt{\href{justin@neuroca.ai}{justin@neuroca.ai}}\\
+DOI: \href{https://doi.org/DOI_HERE}{DOI HERE}}
+
+\date{\today}
+
+\renewcommand{\headeright}{A Preprint}
+\renewcommand{\undertitle}{A Preprint}
+\renewcommand{\shorttitle}{Short Paper Title}
+
+\begin{document}
+\maketitle
+
+% =========================================================
+\begin{abstract}
+Template abstract section.
+\end{abstract}
+
+\keywords{arXiv \and template \and lorem
+\and ipsum}
+
+% =========================================================
+\section{Introduction}
+
+\subsection*{Motivation}
+
+This section will detail the motivation.
+
+\subsection*{Template Subsection Title}
+
+This paper introduces ... :
+
+\begin{itemize}
+\item \textbf{Example Concept} lorem ipsum.
+
+\item \textbf{Example Concept} lorem ipsum.
+
+\item \textbf{Example Concept} lorem ipsum.
+\end{itemize}
+
+\subsection*{Template Subsection Title}
+
+Example subsection content ...
+
+\subsection*{What This Work Is Not}
+
+\begin{itemize}[noitemsep]
+\item This is \emph{not}...
+
+\item This is \emph{not}...
+
+\item This is \emph{not}...
+\end{itemize}
+
+% =========================================================
+\section{Background: Lorem Ipsum}
+\label{sec:background}
+
+\subsection*{Statement of the Problem}
+
+\begin{definition}[Example Problem Label]
+Example problem definition.
+\end{definition}
+
+Lorem ipsum.
+
+\subsection*{Lorem Ipsum}
+
+Lorem ipsum.
+
+\begin{enumerate}
+\item \textbf{Lorem Ipsum} Lorem ipsum.
+
+\item \textbf{Lorem Ipsum} Lorem ipsum.
+
+\item \textbf{Lorem Ipsum} Lorem ipsum.
+\end{enumerate}
+
+\subsection*{Introducing More Concepts}
+
+\begin{definition}[Example Concept Label]
+Example concept definition.
+\end{definition}
+
+\begin{definition}[Example Concept Label]
+Example concept definition.
+\end{definition}
+
+% =========================================================
+\section{Formal Concepts}
+\label{sec:concepts}
+
+\subsection*{Core Quantity A}
+
+\begin{definition}[Core Quantity A]
+Define the first core formal object here. Include its role, interpretation,
+and any constitutive conditions.
+
+\begin{equation}
+\mathcal{Q}(x) := \text{placeholder expression}
+\label{eq:core_quantity_a}
+\end{equation}
+
+List any required properties using an itemized or enumerated structure.
+\begin{enumerate}[noitemsep]
+\item Property one.
+\item Property two.
+\item Property three.
+\end{enumerate}
+\end{definition}
+
+\subsection*{Core Quantity B}
+
+\begin{definition}[Core Quantity B]
+Define the second formal object here.
+
+\begin{equation}
+\rho(x) := \text{placeholder expression}
+\label{eq:core_quantity_b}
+\end{equation}
+
+Add any explanatory text connecting the definition to the surrounding formalism.
+\end{definition}
+
+\subsection*{Transition Condition and Re-Articulation Rule}
+
+\begin{definition}[Transition condition]
+State the condition under which the current domain, axis, phase, or regime is
+exhausted or otherwise forced to change.
+\end{definition}
+
+\begin{definition}[Re-articulation rule]
+State the rule that determines how the system, structure, or formal object
+transitions into the next admissible form.
+\end{definition}
+
+\begin{definition}[Associated geometry or structural object]
+If the transition induces a geometric, algebraic, topological, or combinatorial
+structure, define it here and state its canonical measure, invariant, or
+characteristic relation.
+
+\begin{equation}
+\text{Canonical constant or relation} := \text{placeholder expression}
+\label{eq:canonical_relation}
+\end{equation}
+\end{definition}
+
+\subsection*{Selection or Extremal Principle}
+
+\begin{definition}[Selection principle]
+\label{def:selection_principle}
+State the principle selecting one admissible path, configuration, or update
+rule over others.
+\end{definition}
+
+Explain how this principle connects to the broader theory or to later derived
+laws.
+
+% =========================================================
+\section{The Effective Stack or Layer Structure}
+\label{sec:stack}
+
+Introduce the cumulative stack, layered hierarchy, staged chain, or effective
+invariant sequence used by the theory.
+
+\begin{definition}[Effective stack]
+Define the ordered sequence of effective objects, layers, or articulations.
+For example,
+\[
+(\Inv_0, \Inv_1, \ldots, \Inv_d)
+\]
+with a sentence describing what each level represents.
+\end{definition}
+
+\begin{table}[h]
+\centering
+\caption{Template stack and derivation pointers.}
+\label{tab:stack}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Level & Effective object & Structural expression & Source / paper \\
+\midrule
+L0 & Placeholder & Placeholder & Ref \\
+L1 & Placeholder & Placeholder & Ref \\
+L2 & Placeholder & Placeholder & Ref \\
+L3 & Placeholder & Placeholder & Ref \\
+L4 & Placeholder & Placeholder & Ref \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Add any clarifying paragraph for a subtle layer, special case, or
+boundary interpretation here.
+
+% =========================================================
+\section{Main Conjecture or Governing Law}
+\label{sec:conjecture}
+
+\begin{lemma}[Template lemma title]
+\label{lem:template_1}
+State a preparatory lemma used by the main result.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Provide the short proof sketch or leave this as a placeholder.
+\end{proof}
+
+\begin{lemma}[Template lemma title]
+\label{lem:template_2}
+State a second preparatory lemma.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Provide the short proof sketch or leave this as a placeholder.
+\end{proof}
+
+\begin{conjecture}[Main conjecture / governing law]
+\label{conj:main}
+For any admissible branch, system, or realization under the proposed formalism,
+all of the following hold:
+
+\begin{enumerate}
+\item \textbf{Origin condition.} Placeholder statement.
+\item \textbf{Persistence condition.} Placeholder statement.
+\item \textbf{Transition law.} Placeholder statement.
+\item \textbf{Scaling law.} Placeholder statement with equation if needed:
+  \begin{equation}
+  N(L) = \Theta\!\left(\log \frac{L}{\ell_0}\right)
+  \label{eq:scaling_law}
+  \end{equation}
+\item \textbf{Concentration or localization law.} Placeholder statement.
+\item \textbf{Selection principle.} Placeholder statement referencing
+  Definition~\ref{def:selection_principle}.
+\item \textbf{Canonical constant or structural relation.} Placeholder
+  statement.
+\item \textbf{Dynamical or physical necessity.} Placeholder statement.
+\end{enumerate}
+
+\noindent\textbf{Contrapositive.} Falsification of any listed clause falsifies
+the governing law.
+\end{conjecture}
+
+\begin{corollary}[Template corollary]
+\label{cor:template}
+State a corollary linking the main law to a coarse-grained, empirical, or
+later-stage formulation.
+\end{corollary}
+
+% =========================================================
+\section{Forward Predictions and Program Map}
+\label{sec:predictions}
+
+State the forward predictions implied by the main law and map them to later
+papers, sections, experiments, or derivation targets.
+
+\begin{table}[h]
+\centering
+\caption{Template predictions and derivation pointers.}
+\label{tab:cf_map}
+\begin{tabular}{@{}llp{5.5cm}@{}}
+\toprule
+Prediction & Source / paper & Status \\
+\midrule
+Prediction 1 & Ref & Pending / Proved \\
+Prediction 2 & Ref & Pending / Proved \\
+Prediction 3 & Ref & Pending / Proved \\
+Prediction 4 & Ref & Pending / Proved \\
+Prediction 5 & Ref & Pending / Proved \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{P1 --- Template prediction title}
+State the prediction precisely and indicate where its derivation or evidence
+belongs.
+
+\subsection*{P2 --- Template prediction title}
+State the prediction precisely and indicate where its derivation or evidence
+belongs.
+
+\subsection*{P3 --- Template prediction title}
+State the prediction precisely and indicate where its derivation or evidence
+belongs.
+
+\subsection*{P4 --- Template prediction title}
+State the prediction precisely and indicate where its derivation or evidence
+belongs.
+
+\subsection*{P5 --- Template prediction title}
+State the prediction precisely and indicate where its derivation or evidence
+belongs.
+
+% Add or remove subsections as needed.
+
+% =========================================================
+\section{Falsification Criteria}
+\label{sec:falsifiers}
+
+The governing law is falsified by any of the following:
+
+\begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=*]
+\item \textbf{Origin failure.} Placeholder falsifier.
+\item \textbf{Persistence failure.} Placeholder falsifier.
+\item \textbf{Transition failure.} Placeholder falsifier.
+\item \textbf{Structural contradiction.} Placeholder falsifier.
+\item \textbf{Scaling contradiction.} Placeholder falsifier.
+\item \textbf{Empirical contradiction.} Placeholder falsifier.
+\end{enumerate}
+
+% =========================================================
+\section{Validation Gates}
+\label{sec:gates}
+
+\subsection*{Analytical Gates}
+
+\begin{vdmgate}{G1: Template analytical gate}{Threshold placeholder}
+Describe the first analytical gate and the condition required for success.
+
+\emph{Status: Pending / Proved.}
+\end{vdmgate}
+
+\begin{vdmgate}{G2: Template analytical gate}{Threshold placeholder}
+Describe the second analytical gate and the condition required for success.
+
+\emph{Status: Pending / Proved.}
+\end{vdmgate}
+
+\subsection*{Numerical or Programmatic Gates}
+
+\begin{vdmgate}{G3: Template numerical gate}{Threshold placeholder}
+Describe the numerical or computational validation criterion.
+
+\emph{Status: Pending / Proved.}
+\end{vdmgate}
+
+\begin{vdmgate}{G4: Template numerical gate}{Threshold placeholder}
+Describe another validation criterion.
+
+\emph{Status: Pending / Proved.}
+\end{vdmgate}
+
+\subsection*{Empirical or Supporting Evidence Gates}
+
+\begin{vdmgate}{G5: Template evidence gate}{Threshold placeholder}
+Describe the empirical or observational criterion.
+
+\emph{Supporting evidence: Placeholder description.}
+\end{vdmgate}
+
+\begin{vdmgate}{G6: Template evidence gate}{Threshold placeholder}
+Describe the empirical or observational criterion.
+
+\emph{Supporting evidence: Placeholder description.}
+\end{vdmgate}
+
+\subsection*{Pass/Fail Criteria}
+
+\begin{itemize}[noitemsep]
+\item \textbf{PASS:} Placeholder pass condition.
+\item \textbf{FAIL:} Placeholder fail condition.
+\item \textbf{Current status:} Placeholder current status summary.
+\end{itemize}
+
+% =========================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection*{Why This Result Sits at the Foundational Level}
+
+Explain where this paper sits relative to the rest of the program, series, or
+formal architecture.
+
+\subsection*{Interpretive Consequences}
+
+Explain what the newly introduced quantities, laws, or constraints mean at the
+interpretive level.
+
+\subsection*{Connection to Later Physics / Mathematics / Runtime Work}
+
+Explain how later derivations, simulations, or implementations express the same
+structure in more developed domains.
+
+\subsection*{Programmatic Outlook}
+
+Explain what the next implementation, proof, simulation, or empirical program
+must do to close the remaining open loops.
+
+\subsection*{Open Questions}
+
+\begin{itemize}[noitemsep]
+\item \textbf{Open question 1.} Placeholder.
+\item \textbf{Open question 2.} Placeholder.
+\item \textbf{Open question 3.} Placeholder.
+\end{itemize}
+
+% =========================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+Summarize the main law, the core formal objects introduced, the major forward
+predictions, and the present validation status.
+
+% =========================================================
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+
+\bibitem{ref1}
+Author.
+\newblock {Template reference title}.
+\newblock \emph{Venue or publisher}, Year.
+
+\bibitem{ref2}
+Author.
+\newblock {Template reference title}.
+\newblock \emph{Venue or publisher}, Year.
+
+\bibitem{ref3}
+Author.
+\newblock {Template reference title}.
+\newblock \emph{Venue or publisher}, Year.
+
+\end{thebibliography}
+
+\end{document}
